@@ -1,4 +1,4 @@
-# SLAM bước 1: tạo bản đồ trong Gazebo
+# SLAM trên Gazebo: tạo bản đồ và định vị
 
 Mục tiêu hiện tại: lái xe bằng bàn phím để quét bản đồ, lưu lại, rồi học
 định vị trên bản đồ đã lưu. Tự tìm đường đến đích sẽ học sau. Bài tập này
@@ -140,8 +140,142 @@ Kiểm thử không giao diện trên laptop đã xác nhận: cả hai controll
 độ dịch odometry khoảng 0.399 m. Đây là kiểm tra luồng hoạt động, chưa phải
 đánh giá sai số bản đồ hoặc định vị so với vị trí chuẩn.
 
+## 7. Lưu bản đồ đang quét
+
+Trước khi lưu, lái sang các phía khác của hộp để quan sát vùng bị che.
+Nhấn `k` cho xe dừng và chờ bản đồ cập nhật. Giữ launch SLAM đang chạy.
+Lưu trong terminal WSL mới, không dùng terminal đang nhận phím teleop.
+
+```bash
+source ~/dev_ws/install/setup.bash
+mkdir -p ~/dev_ws/src/hiorobot/maps
+ros2 run nav2_map_server map_saver_cli \
+  -f "$HOME/dev_ws/src/hiorobot/maps/room_demo" --ros-args \
+  -p map_subscribe_transient_local:=true -p save_map_timeout:=10.0
+```
+
+Đợi lệnh trả kết quả rồi chạy:
+
+```bash
+ros2 service call /slam_toolbox/serialize_map slam_toolbox/srv/SerializePoseGraph \
+  "{filename: '$HOME/dev_ws/src/hiorobot/maps/room_demo'}"
+```
+
+Lệnh đầu cần báo lưu map thành công (`Map saved successfully`); lệnh
+`serialize_map` cần phản hồi `result=0`. Kiểm tra:
+
+```bash
+ls -lh ~/dev_ws/src/hiorobot/maps/room_demo.*
+```
+
+| File | Nội dung |
+| --- | --- |
+| `room_demo.pgm` | Ảnh lưới bản đồ: vật cản, vùng trống và chưa biết |
+| `room_demo.yaml` | Thông tin đọc ảnh: đường dẫn, độ phân giải, tọa độ gốc, ngưỡng ô |
+| `room_demo.data` | Dữ liệu cảm biến được SLAM Toolbox lưu |
+| `room_demo.posegraph` | Đồ thị các vị trí quét và quan hệ giữa chúng |
+
+Ở bước định vị bằng SLAM Toolbox, dùng cả `.data` và `.posegraph`.
+Chỉ có ảnh `.pgm` và mô tả `.yaml` thì chưa đủ cho cách nạp này. Hai file
+lưới vẫn hữu ích để xem bản đồ hoặc dùng với hệ thống định vị khác sau này.
+
+`map_saver_cli` nhận bản đồ từ `/map`; `-f` chỉ đường dẫn/tên gốc của file.
+`map_subscribe_transient_local=true` giúp nhận được map đã phát sẵn;
+`save_map_timeout=10.0` tăng thời gian chờ nhận map lên 10 giây. Dùng trực
+tiếp công cụ này vì dịch vụ `save_map` của bản SLAM đang cài đã gặp timeout
+trong kiểm thử. `serialize_map` nhận trường chuỗi `filename`. `$HOME` được
+shell mở rộng thành đường dẫn đầy đủ trước khi gửi yêu cầu.
+
+`map_saver_cli` ghi ảnh/lưới trên máy chạy lệnh CLI; dịch vụ serialize ghi
+đồ thị trên máy chạy node SLAM. Bài này cả hai ở WSL, nên file cùng nằm
+trong project. Khi làm trên Pi, phải lưu ý sự khác biệt này. Lưu lại cùng
+tên sẽ thay thế bản trước; đổi cả hai lệnh sang
+`room_demo_v2` nếu muốn giữ phiên cũ.
+
+Nút **Save** ở phần Views của RViz chỉ lưu góc nhìn; File → Save Config lưu
+cấu hình hiển thị `.rviz`. Các thao tác đó không thay thế lưu bản đồ.
+
+Chỉ dừng phiên mapping sau khi hai lệnh thành công và đủ bốn file.
+
+## 8. Mở phiên mới để định vị trên bản đồ đã lưu
+
+File mới `mapper_params_localization.yaml` dùng `mode: localization`,
+giữ nguyên frame, độ phân giải và giới hạn LiDAR. Dùng buffer 3 lần quét
+theo cấu hình localization mẫu của Jazzy. Launch mới gọi executable
+localization chính thức, thay vì chỉ sửa chữ mode của node mapping.
+
+`launch_localization.launch.py` làm ba việc:
+
+1. Đọc `map_file`, kiểm tra có cặp `.data` và `.posegraph` trước khi mở Gazebo.
+2. Truyền đường dẫn đó thành `map_file_name` cho node localization trong
+   một group riêng, để tham số này không truyền sang các node mô phỏng.
+3. Mở lại cùng căn phòng và RViz, với công cụ **2D Pose Estimate**.
+
+`map_start_pose: [0.0, 0.0, 0.0]` là ước lượng ban đầu `[x, y, yaw]`, đơn vị
+m, m, rad. Cấu hình này phù hợp bài thử khởi động lại cùng phòng, xe xuất
+phát gần điểm ban đầu khi tạo bản đồ. Đây là cung cấp gợi ý vị trí; chưa
+phải tự tìm vị trí bất kỳ trên toàn bộ bản đồ.
+
+Sau khi lưu thành công, Ctrl+C terminal bàn phím và terminal launch mapping,
+chờ các tiến trình dừng. Chỉ chạy một node `/slam_toolbox` tại một thời điểm.
+Trong terminal 1:
+
+```bash
+cd ~/dev_ws
+source /opt/ros/jazzy/setup.bash
+source install/setup.bash
+ros2 launch hiorobot launch_localization.launch.py \
+  map_file:="$HOME/dev_ws/src/hiorobot/maps/room_demo"
+```
+
+Không thêm đuôi `.yaml`, `.data` hoặc `.posegraph` vào `map_file`. Nếu mới
+thêm launch mà chưa build, build package và source lại workspace trước.
+Trong terminal 2, chạy lại teleop ở mục 5 và lái chậm. Map cũ phải hiện ra;
+điểm quét LiDAR cần khớp các mặt tường/hộp, xe di chuyển đúng vùng trên map.
+Định vị dùng các lần quét mới đối chiếu đồ thị cũ và cập nhật vị trí xe,
+không nhằm mở rộng bản đồ như lúc mapping. Lưới hiển thị vẫn có thể được
+tính/phát lại; điều đó không tự chứng minh node đang tạo bản đồ mới.
+
+Nếu vị trí khởi đầu lệch, dùng **2D Pose Estimate**: nhấn tại vị trí xe
+ước lượng trên bản đồ, kéo mũi tên theo hướng đầu xe rồi thả. Công cụ gửi
+`/initialpose` để gợi ý thuật toán tìm khớp quanh vị trí đó; không di chuyển
+xe thật hay robot Gazebo. Sau đó tiến/quay nhẹ để có thêm quan sát.
+
+Lệnh đọc tọa độ:
+
+```bash
+ros2 run tf2_ros tf2_echo map base_link --ros-args -p use_sim_time:=true
+```
+
+Ví dụ Translation X=1.2, Y=-0.4 nghĩa là vị trí ước lượng của `base_link`
+trong hệ map ở (1.2, -0.4) m. Đây là tọa độ theo gốc của bản đồ đã lưu,
+không mặc định là tọa độ tuyệt đối của Gazebo.
+
+Kiểm tra chế độ và file đã nạp:
+
+```bash
+ros2 lifecycle get /slam_toolbox
+ros2 param get /slam_toolbox mode
+ros2 param get /slam_toolbox map_file_name
+```
+
+Kết quả cần lần lượt là `active`, `localization`, đường dẫn đúng của
+`room_demo`. Kết hợp các kiểm tra đó với việc map cũ xuất hiện, LiDAR khớp
+tường và xe theo đúng chuyển động để xác nhận bài thực hành. Đây chưa phải
+phép đo độ chính xác định vị. Đánh giá sai số sẽ cần vị trí tham chiếu.
+
+## 9. Kiểm thử lưu và nạp lại
+
+Đã kiểm thử riêng, không dùng bản đồ trong phiên của bạn: tạo map, lưu đủ
+bốn file, dừng mô phỏng, mở phiên mới bằng `launch_localization.launch.py`.
+Node báo `mode=localization`, nạp đúng đường dẫn đồ thị, hai controller
+active, map cũ xuất hiện và TF `map → base_link` cập nhật khi xe chạy.
+Gợi ý `/initialpose` cũng được node nhận. Đây là kiểm tra chức năng; chưa
+đánh giá khả năng tự tìm vị trí ban đầu bất kỳ hay sai số định vị thực tế.
+
 ## Nguồn đối chiếu
 
 - https://articulatedrobotics.xyz/tutorials/mobile-robot/applications/slam/
 - https://github.com/SteveMacenski/slam_toolbox/tree/jazzy
+- https://github.com/ros-navigation/navigation2/blob/jazzy/nav2_map_server/src/map_saver/map_saver.cpp
 - Launch và cấu hình gốc đã cài: `/opt/ros/jazzy/share/slam_toolbox/`.

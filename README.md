@@ -175,7 +175,7 @@ is `odom` and RobotModel's description topic is `/robot_description`. If the
 frames are correct but the motion differs, inspect wheel dimensions, inertia
 and friction before adjusting the model.
 
-## SLAM in simulation: first map
+## SLAM in simulation
 
 The wheels use the D65 nominal diameter: radius **0.0325 m** in both the
 robot geometry and diff-drive controller. Stop any previous simulation first,
@@ -195,12 +195,45 @@ ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p stamped:=true
 ```
 
 Hold `i` to move, `j`/`l` to turn, and press `k` to stop. The map should show
-walls and boxes; the robot should move on that map. This is manual mapping;
-map saving and localization in a later session are the next learning steps.
+walls and boxes; the robot should move on that map. This is manual mapping.
 No Pi or real motor connection is involved in this launch.
 
 Vietnamese explanation of the files, parameters, TF and checks:
 [SLAM, first mapping exercise](docs/slam.md).
+
+### Save the map and reload for localization
+
+Keep the mapping session running and stop the robot with `k`. In a new
+sourced WSL terminal, save the grid and serialized SLAM graph:
+
+```bash
+mkdir -p ~/dev_ws/src/hiorobot/maps
+ros2 run nav2_map_server map_saver_cli -f "$HOME/dev_ws/src/hiorobot/maps/room_demo" --ros-args -p map_subscribe_transient_local:=true -p save_map_timeout:=10.0
+ros2 service call /slam_toolbox/serialize_map slam_toolbox/srv/SerializePoseGraph "{filename: '$HOME/dev_ws/src/hiorobot/maps/room_demo'}"
+ls -lh ~/dev_ws/src/hiorobot/maps/room_demo.*
+```
+
+The CLI must report a successful save; serialization must return `result=0`.
+Keep all four files: `.pgm`, `.yaml`,
+`.data`, `.posegraph`. The localization node needs the serialized graph pair;
+it cannot load the PGM/YAML grid as a graph. `nav2_map_server` provides the
+grid saving utility (already installed during setup).
+Saving with the same prefix replaces the previous files.
+
+After saving, stop the mapping launch and teleop with Ctrl+C. Start a fresh
+simulation using the saved graph prefix, without a file extension:
+
+```bash
+ros2 launch hiorobot launch_localization.launch.py map_file:="$HOME/dev_ws/src/hiorobot/maps/room_demo"
+```
+
+Run the same teleop command in another sourced terminal. The launch assumes
+the same training room and starts near the original mapping pose `(0,0,0)`.
+If needed, use RViz **2D Pose Estimate** to suggest the robot's position and
+heading; this changes the estimate, not the physical robot position.
+Read `map -> base_link` with `tf2_echo` for the estimated pose on the map.
+Detailed explanations and verification commands are in sections 7–8 of
+[the Vietnamese SLAM guide](docs/slam.md).
 
 ## Lidar, step 1: mounting and body
 
