@@ -1,0 +1,18 @@
+# Simulation time: Gazebo -> ROS.
+- ros_topic_name: /clock
+  gz_topic_name: /clock
+  ros_type_name: rosgraph_msgs/msg/Clock
+  gz_type_name: gz.msgs.Clock
+  direction: GZ_TO_ROS
+  qos_profile: CLOCK
+
+# Wheel commands and feedback now use native ROS topics from ros2_control.
+# /cmd_vel, /odom, /tf and /joint_states do not need Gazebo bridges.
+
+# Simulated 2D lidar measurements: Gazebo -> ROS.
+- ros_topic_name: /scan
+  gz_topic_name: /scan
+  ros_type_name: sensor_msgs/msg/LaserScan
+  gz_type_name: gz.msgs.LaserScan
+  direction: GZ_TO_ROS
+  qos_profile: SENSOR_DATA

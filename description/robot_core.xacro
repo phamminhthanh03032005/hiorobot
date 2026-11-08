@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- Don vi: chieu dai m; khoi luong kg; quan tinh kg.m^2. -->
+    <xacro:property name="chassis_length" value="0.300"/>
+    <xacro:property name="chassis_width" value="0.200"/>
+    <xacro:property name="lower_thickness" value="0.010"/>
+    <xacro:property name="upper_thickness" value="0.005"/>
+    <xacro:property name="axle_to_lower_bottom" value="0.032"/>
+    <xacro:property name="deck_gap" value="0.050"/>
+
+    <xacro:property name="wheel_radius" value="0.0325"/>
+    <xacro:property name="wheel_width" value="0.027"/>
+    <xacro:property name="wheelbase" value="0.180"/>
+    <xacro:property name="wheel_track" value="0.243"/>
+
+    <!-- GIA DINH DE HOC MO PHONG, CHUA PHAI SO DO XE THAT.
+         Hai cum san duoc xap xi bang hop dong chat, COM o tam hop.
+         Khoi luong cum duoi/tren tam gop cac thiet bi co dinh.
+         Khi them link thiet bi co mass rieng, phai tru mass da gop
+         de khong tinh hai lan; cap nhat COM va quan tinh theo thuc te.
+         wheel_mass la khoi luong MOT banh, khong gom motor co dinh.
+    -->
+    <xacro:property name="lower_mass" value="1.500"/>
+    <!-- Upper assembly: 0.650 kg minus the 0.170 kg lidar modeled separately. -->
+    <xacro:property name="upper_mass" value="0.480"/>
+    <xacro:property name="wheel_mass" value="0.050"/>
+
+    <material name="lower_wood">
+        <color rgba="0.72 0.52 0.30 1"/>
+    </material>
+    <material name="upper_wood">
+        <color rgba="0.88 0.72 0.48 1"/>
+    </material>
+    <material name="wheel_black">
+        <color rgba="0.12 0.12 0.12 1"/>
+    </material>
+
+    <!-- Quan tinh hop dong chat tai tam khoi luong.
+         x, y, z la kich thuoc hop, KHONG phai toa do COM.
+         *origin nhan the origin tu loi goi macro.
+    -->
+    <xacro:macro name="inertial_box" params="mass x y z *origin">
+        <inertial>
+            <xacro:insert_block name="origin"/>
+            <mass value="${mass}"/>
+            <inertia
+                ixx="${mass * (y*y + z*z) / 12.0}"
+                ixy="0" ixz="0"
+                iyy="${mass * (x*x + z*z) / 12.0}"
+                iyz="0"
+                izz="${mass * (x*x + y*y) / 12.0}"/>
+        </inertial>
+    </xacro:macro>
+
+    <!-- Moc toa do: giua cum 4 banh, ngang tam truc banh.
+         X ve dau xe; Y sang trai; Z len tren.
+         base_link chi la moc tham chieu, khong gan mass o day.
+    -->
+    <link name="base_link"/>
+
+    <!-- SAN DUOI: goc chassis tai giua MAT DUOI san. -->
+    <joint name="chassis_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="chassis"/>
+        <origin xyz="0 0 ${axle_to_lower_bottom}" rpy="0 0 0"/>
+    </joint>
+
+    <link name="chassis">
+        <visual>
+            <origin xyz="0 0 ${lower_thickness / 2.0}" rpy="0 0 0"/>
+            <geometry>
+                <box size="${chassis_length} ${chassis_width} ${lower_thickness}"/>
+            </geometry>
+            <material name="lower_wood"/>
+        </visual>
+
+        <collision>
+            <origin xyz="0 0 ${lower_thickness / 2.0}" rpy="0 0 0"/>
+            <geometry>
+                <box size="${chassis_length} ${chassis_width} ${lower_thickness}"/>
+            </geometry>
+        </collision>
+
+        <xacro:inertial_box mass="${lower_mass}"
+                            x="${chassis_length}"
+                            y="${chassis_width}"
+                            z="${lower_thickness}">
+            <origin xyz="0 0 ${lower_thickness / 2.0}" rpy="0 0 0"/>
+        </xacro:inertial_box>
+    </link>
+
+    <!-- SAN TREN: goc upper_chassis tai giua MAT DUOI san. -->
+    <joint name="upper_chassis_joint" type="fixed">
+        <parent link="chassis"/>
+        <child link="upper_chassis"/>
+        <origin xyz="0 0 ${lower_thickness + deck_gap}" rpy="0 0 0"/>
+    </joint>
+
+    <link name="upper_chassis">
+        <visual>
+            <origin xyz="0 0 ${upper_thickness / 2.0}" rpy="0 0 0"/>
+            <geometry>
+                <box size="${chassis_length} ${chassis_width} ${upper_thickness}"/>
+            </geometry>
+            <material name="upper_wood"/>
+        </visual>
+
+        <collision>
+            <origin xyz="0 0 ${upper_thickness / 2.0}" rpy="0 0 0"/>
+            <geometry>
+                <box size="${chassis_length} ${chassis_width} ${upper_thickness}"/>
+            </geometry>
+        </collision>
+
+        <xacro:inertial_box mass="${upper_mass}"
+                            x="${chassis_length}"
+                            y="${chassis_width}"
+                            z="${upper_thickness}">
+            <origin xyz="0 0 ${upper_thickness / 2.0}" rpy="0 0 0"/>
+        </xacro:inertial_box>
+    </link>
+
+    <!-- MAU BANH: link frame cung huong base_link khi goc joint = 0.
+         Chi geometry hinh tru duoc xoay; truc joint la +Y.
+    -->
+    <xacro:macro name="drive_wheel" params="name x y">
+        <joint name="${name}_joint" type="continuous">
+            <parent link="base_link"/>
+            <child link="${name}"/>
+            <origin xyz="${x} ${y} 0" rpy="0 0 0"/>
+            <axis xyz="0 1 0"/>
+        </joint>
+
+        <link name="${name}">
+            <visual>
+                <origin xyz="0 0 0" rpy="${pi / 2.0} 0 0"/>
+                <geometry>
+                    <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+                </geometry>
+                <material name="wheel_black"/>
+            </visual>
+
+            <collision>
+                <origin xyz="0 0 0" rpy="${pi / 2.0} 0 0"/>
+                <geometry>
+                    <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+                </geometry>
+            </collision>
+
+            <!-- Quan tinh TRU DAC voi truc doi xung doc Y.
+                 Da tinh tensor theo Y nen inertial rpy = 0.
+            -->
+            <inertial>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <mass value="${wheel_mass}"/>
+                <inertia
+                    ixx="${wheel_mass * (3*wheel_radius*wheel_radius + wheel_width*wheel_width) / 12.0}"
+                    ixy="0" ixz="0"
+                    iyy="${wheel_mass * wheel_radius*wheel_radius / 2.0}"
+                    iyz="0"
+                    izz="${wheel_mass * (3*wheel_radius*wheel_radius + wheel_width*wheel_width) / 12.0}"/>
+            </inertial>
+        </link>
+    </xacro:macro>
+
+    <xacro:drive_wheel name="front_left_wheel"
+        x="${wheelbase / 2.0}" y="${wheel_track / 2.0}"/>
+    <xacro:drive_wheel name="front_right_wheel"
+        x="${wheelbase / 2.0}" y="${-wheel_track / 2.0}"/>
+    <xacro:drive_wheel name="rear_left_wheel"
+        x="${-wheelbase / 2.0}" y="${wheel_track / 2.0}"/>
+    <xacro:drive_wheel name="rear_right_wheel"
+        x="${-wheelbase / 2.0}" y="${-wheel_track / 2.0}"/>
+
+</robot>

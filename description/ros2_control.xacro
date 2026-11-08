@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- These interfaces describe each existing wheel joint to ros2_control.
+         Commands: desired angular velocity (rad/s).
+         States: measured angle (rad) and angular velocity (rad/s).
+    -->
+    <xacro:macro name="controlled_wheel" params="joint_name">
+        <joint name="${joint_name}">
+            <command_interface name="velocity"/>
+            <state_interface name="position"/>
+            <state_interface name="velocity"/>
+        </joint>
+    </xacro:macro>
+
+    <ros2_control name="GazeboSimSystem" type="system">
+        <hardware>
+            <!-- Simulation hardware; a real Motion driver is a different plugin. -->
+            <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+        </hardware>
+
+        <xacro:controlled_wheel joint_name="front_left_wheel_joint"/>
+        <xacro:controlled_wheel joint_name="rear_left_wheel_joint"/>
+        <xacro:controlled_wheel joint_name="front_right_wheel_joint"/>
+        <xacro:controlled_wheel joint_name="rear_right_wheel_joint"/>
+    </ros2_control>
+
+    <!-- Gazebo loads this system plugin, which creates the controller manager
+         and connects the interfaces above to simulated joints.
+    -->
+    <gazebo>
+        <plugin filename="gz_ros2_control-system"
+                name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+            <parameters>$(find hiorobot)/config/my_controllers.yaml</parameters>
+        </plugin>
+    </gazebo>
+
+</robot>

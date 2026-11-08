@@ -1,0 +1,119 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- Simplified RPLIDAR A1M8 body and fixed mounting joint.
+         The circular housing is represented by a uniform cylinder.
+         Nominal envelope: diameter 70 mm, height 55 mm; total mass 170 g.
+         The motor extension and individual mounting posts are omitted.
+    -->
+    <xacro:property name="lidar_radius" value="0.035"/>
+    <xacro:property name="lidar_height" value="0.055"/>
+    <xacro:property name="lidar_mass" value="0.170"/>
+
+    <!-- Rear edge to rotation axis: 42 mm to wide feet + 28 mm = 70 mm.
+         The narrow feet give 113 - 42 = 71 mm, consistent within 1 mm.
+         The side measurements are approximately symmetric: use Y = 0.
+         Standoff height is deck top to the screw mounting plane.
+    -->
+    <xacro:property name="lidar_rear_offset" value="0.070"/>
+    <xacro:property name="lidar_lateral_offset" value="0.000"/>
+    <xacro:property name="lidar_standoff_height" value="0.030"/>
+
+    <!-- Scan height is a simulation assumption, not a measured optical datum.
+         Measure from the screw mounting plane to the laser scan plane to
+         calibrate this value. Samples are reduced for initial simulation.
+    -->
+    <xacro:property name="lidar_scan_height" value="0.040"/>
+    <xacro:property name="lidar_scan_rate" value="5.5"/>
+    <xacro:property name="lidar_samples" value="360"/>
+    <xacro:property name="lidar_range_min" value="0.15"/>
+    <xacro:property name="lidar_range_max" value="12.0"/>
+
+    <joint name="lidar_joint" type="fixed">
+        <parent link="upper_chassis"/>
+        <child link="lidar_link"/>
+        <origin
+            xyz="${-chassis_length / 2.0 + lidar_rear_offset}
+                 ${lidar_lateral_offset}
+                 ${upper_thickness + lidar_standoff_height}"
+            rpy="0 0 0"/>
+    </joint>
+
+    <!-- Origin: on the rotation axis at the screw mounting plane. -->
+    <link name="lidar_link">
+        <visual>
+            <origin xyz="0 0 ${lidar_height / 2.0}" rpy="0 0 0"/>
+            <geometry>
+                <cylinder radius="${lidar_radius}" length="${lidar_height}"/>
+            </geometry>
+            <material name="lidar_red">
+                <color rgba="0.75 0.08 0.08 1"/>
+            </material>
+        </visual>
+
+        <collision>
+            <origin xyz="0 0 ${lidar_height / 2.0}" rpy="0 0 0"/>
+            <geometry>
+                <cylinder radius="${lidar_radius}" length="${lidar_height}"/>
+            </geometry>
+        </collision>
+
+        <!-- Uniform-cylinder approximation, symmetry axis along Z. -->
+        <inertial>
+            <origin xyz="0 0 ${lidar_height / 2.0}" rpy="0 0 0"/>
+            <mass value="${lidar_mass}"/>
+            <inertia
+                ixx="${lidar_mass * (3*lidar_radius*lidar_radius + lidar_height*lidar_height) / 12.0}"
+                ixy="0" ixz="0"
+                iyy="${lidar_mass * (3*lidar_radius*lidar_radius + lidar_height*lidar_height) / 12.0}"
+                iyz="0"
+                izz="${lidar_mass * lidar_radius*lidar_radius / 2.0}"/>
+        </inertial>
+    </link>
+
+    <!-- ROS scan frame: X forward, Y left, Z up; angles increase around +Z. -->
+    <joint name="laser_frame_joint" type="fixed">
+        <parent link="lidar_link"/>
+        <child link="laser_frame"/>
+        <origin xyz="0 0 ${lidar_scan_height}" rpy="0 0 0"/>
+    </joint>
+    <link name="laser_frame"/>
+
+    <!-- Sensor pose matches laser_frame. Attach it to the physical link so
+         fixed-joint merging preserves it; gz_frame_id keeps the ROS frame.
+         Rendering is provided by the world-level Sensors system.
+    -->
+    <gazebo reference="lidar_link">
+        <sensor name="a1m8_lidar" type="gpu_lidar">
+            <pose>0 0 ${lidar_scan_height} 0 0 0</pose>
+            <always_on>true</always_on>
+            <update_rate>${lidar_scan_rate}</update_rate>
+            <visualize>true</visualize>
+            <topic>/scan</topic>
+            <gz_frame_id>laser_frame</gz_frame_id>
+            <lidar>
+                <scan>
+                    <horizontal>
+                        <samples>${lidar_samples}</samples>
+                        <resolution>1</resolution>
+                        <!-- -180 to +179 deg: one sample per degree. -->
+                        <min_angle>${-pi}</min_angle>
+                        <max_angle>${pi - 2.0*pi/lidar_samples}</max_angle>
+                    </horizontal>
+                    <vertical>
+                        <samples>1</samples>
+                        <resolution>1</resolution>
+                        <min_angle>0</min_angle>
+                        <max_angle>0</max_angle>
+                    </vertical>
+                </scan>
+                <range>
+                    <min>${lidar_range_min}</min>
+                    <max>${lidar_range_max}</max>
+                    <resolution>0.01</resolution>
+                </range>
+            </lidar>
+        </sensor>
+    </gazebo>
+
+</robot>
