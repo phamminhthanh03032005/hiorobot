@@ -1,0 +1,33 @@
+# Cau hinh tren Pi: thoi gian thuc va phan hoi encoder.
+controller_manager:
+  ros__parameters:
+    update_rate: 30
+    use_sim_time: false
+    diff_cont:
+      type: diff_drive_controller/DiffDriveController
+    joint_broad:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+diff_cont:
+  ros__parameters:
+    left_wheel_names: [front_left_wheel_joint, rear_left_wheel_joint]
+    right_wheel_names: [front_right_wheel_joint, rear_right_wheel_joint]
+    wheel_separation: 0.243
+    wheel_radius: 0.0325  # D65: ban kinh.
+    open_loop: false
+    position_feedback: true
+    odom_frame_id: odom
+    base_frame_id: base_link
+    enable_odom_tf: true
+    publish_rate: 30.0
+    cmd_vel_timeout: 0.5
+    # Same ceilings as the dashboard; the hardware driver also limits wheel speed.
+    linear.x.max_velocity: 0.35
+    linear.x.min_velocity: -0.35
+    angular.z.max_velocity: 2.0
+    angular.z.min_velocity: -2.0
+
+joint_broad:
+  ros__parameters:
+    joints: [front_left_wheel_joint, front_right_wheel_joint, rear_left_wheel_joint, rear_right_wheel_joint]
+    interfaces: [position, velocity]

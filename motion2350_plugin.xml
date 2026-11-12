@@ -1,0 +1,7 @@
+<library path="hiorobot_motion2350">
+  <class name="hiorobot/Motion2350System"
+         type="hiorobot::Motion2350System"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>Four-wheel USB CMD/JSON interface to the verified Motion firmware.</description>
+  </class>
+</library>

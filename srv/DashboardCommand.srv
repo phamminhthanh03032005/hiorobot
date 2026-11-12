@@ -1,0 +1,13 @@
+# Actions: list, save, mapping, localization, drive_enable.
+string action
+# A filename prefix inside maps_dir, without extension; empty save name is automatic.
+string map_name
+# Initial map -> base_link estimate for localization, metres and radians.
+float64 x
+float64 y
+float64 yaw
+---
+bool success
+string message
+# Current status and saved-map names, encoded as JSON for the Windows dashboard.
+string state_json

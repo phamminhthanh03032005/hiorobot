@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <!-- Xe that: driver USB thay cho phan cung mo phong Gazebo. -->
+    <xacro:macro name="motion_wheel" params="name">
+        <joint name="${name}">
+            <command_interface name="velocity"/>
+            <state_interface name="position"/>
+            <state_interface name="velocity"/>
+        </joint>
+    </xacro:macro>
+    <ros2_control name="Motion2350System" type="system">
+        <hardware>
+            <plugin>hiorobot/Motion2350System</plugin>
+            <param name="serial_port">$(arg serial_port)</param>
+            <param name="feedback_timeout">0.5</param>
+            <param name="startup_timeout">8.0</param>
+            <!-- 0.35 m/s straight and 2 rad/s turning each fit this limit.
+                 Combined commands are scaled together by the driver if needed. -->
+            <param name="wheel_speed_limit">12.0</param>
+        </hardware>
+        <!-- Thu tu protocol CMD,p/v: LF, RF, LB, RB. -->
+        <xacro:motion_wheel name="front_left_wheel_joint"/>
+        <xacro:motion_wheel name="front_right_wheel_joint"/>
+        <xacro:motion_wheel name="rear_left_wheel_joint"/>
+        <xacro:motion_wheel name="rear_right_wheel_joint"/>
+    </ros2_control>
+</robot>

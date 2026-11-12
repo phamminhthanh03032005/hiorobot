@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <!-- HC-SR04: user measured approx. 45 mm above ground, 20 mm beyond
+         the front deck edge. Assume centered laterally, looking forward.
+         base_link is at axle height, wheel_radius above the floor.
+         Empty frame only: sensor mass is already included in chassis mass.
+    -->
+    <joint name="ultrasonic_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="ultrasonic_frame"/>
+        <origin xyz="${chassis_length / 2.0 + 0.020} 0 ${0.045 - wheel_radius}"
+                rpy="0 0 0"/>
+    </joint>
+    <link name="ultrasonic_frame"/>
+    <!-- imu_sensor_frame (raw MPU axes) intentionally has no guessed TF.
+         The selected yaw-only /imu/data is expressed in base_link;
+         verify positive yaw on a left turn before using it in a filter.
+    -->
+</robot>

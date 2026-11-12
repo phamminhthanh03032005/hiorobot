@@ -1,0 +1,16 @@
+{
+    "configurations": [
+        {
+            "name": "ROS 2 Jazzy",
+            "compilerPath": "/usr/bin/c++",
+            "compileCommands": "${workspaceFolder}/../../build/hiorobot/compile_commands.json",
+            "includePath": [
+                "${workspaceFolder}/include",
+                "/opt/ros/jazzy/include/**"
+            ],
+            "cStandard": "c99",
+            "cppStandard": "c++17"
+        }
+    ],
+    "version": 4
+}

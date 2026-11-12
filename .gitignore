@@ -5,3 +5,12 @@ __pycache__/
 *.pyc
 .venv/
 .env
+dashboard/**/bin/
+dashboard/**/obj/
+dashboard/**/.vs/
+tests/**/bin/
+tests/**/obj/
+artifacts/
+dashboard/dist/
+*.Zone.Identifier
+*:Zone.Identifier

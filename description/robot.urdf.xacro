@@ -2,8 +2,17 @@
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro"
        name="hiorobot">
 
+    <xacro:arg name="sim_mode" default="true"/>
+    <xacro:arg name="serial_port" default="/dev/serial/by-id/usb-Cytron_MOTION_2350_Pro_F0107F4AB4270408-if00"/>
+
     <xacro:include filename="robot_core.xacro"/>
     <xacro:include filename="lidar.xacro"/>
-    <xacro:include filename="ros2_control.xacro"/>
+    <xacro:if value="$(arg sim_mode)">
+        <xacro:include filename="ros2_control.xacro"/>
+    </xacro:if>
+    <xacro:unless value="$(arg sim_mode)">
+        <xacro:include filename="motion_control.xacro"/>
+        <xacro:include filename="real_sensors.xacro"/>
+    </xacro:unless>
 
 </robot>
