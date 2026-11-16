@@ -4,6 +4,11 @@ Ngày đối chiếu: **15/11/2026**. Đọc sơ PDF 9 trang, đối chiếu cá
 
 Bắt đầu tại [Bài 01 — Bức tranh xe thật](04_bai_01_buc_tranh_xe_that.md). Mỗi lượt học tiếp một bài nhỏ trong lộ trình dưới đây.
 
+Các bài đã có nội dung:
+
+- [Bài 01 — Ba máy cùng làm việc trên xe thật](04_bai_01_buc_tranh_xe_that.md).
+- [Bài 02 — Node, topic, message, publisher và subscriber](05_bai_02_node_topic_message.md).
+
 ## 1. Học theo câu chuyện của xe
 
 Câu chuyện xuyên suốt là: **mở hệ thống → nối giao diện → yêu cầu xe tiến → motor quay → nhận số đo → ước lượng chuyển động → dựng map → hiển thị → lưu/nạp → dừng và kiểm chứng**.

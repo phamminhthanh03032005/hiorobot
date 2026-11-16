@@ -2,10 +2,13 @@
 
 Xe bốn bánh dùng Raspberry Pi 5, Motion 2350 Pro, RPLIDAR A1M8, encoder và MPU6050. ROS 2 Jazzy xử lý điều khiển, EKF và SLAM; giao diện C# chạy trên Windows. Mục tiêu hiện tại là **điều khiển thủ công để quét map, lưu map và định vị trên map đã lưu**. Chưa triển khai tự tìm đường hoặc tự tránh vật cản.
 
-## Hai tài liệu để học và làm báo cáo
+## Tài liệu để học và làm báo cáo
 
 1. [So sánh mã nguồn: kế thừa, thay đổi, bổ sung và dọn gọn](docs/01_so_sanh_ma_nguon.md).
 2. [Giải thích toàn bộ hệ thống: thư mục, chương trình, thuật toán và vận hành](docs/02_giai_thich_he_thong.md).
+3. [Lộ trình học xe thật: 28 bài nhỏ theo luồng xử lý, đối chiếu PDF](docs/03_lo_trinh_hoc_xe_that.md).
+4. [Bắt đầu bài 01: ba máy cùng làm việc trên xe thật](docs/04_bai_01_buc_tranh_xe_that.md).
+5. [Bài 02: node, topic, message, publisher và subscriber](docs/05_bai_02_node_topic_message.md).
 
 ## Cấu trúc
 
@@ -20,7 +23,7 @@ Xe bốn bánh dùng Raspberry Pi 5, Motion 2350 Pro, RPLIDAR A1M8, encoder và 
 | `srv/` | Định nghĩa dịch vụ lưu map, chuyển chế độ và mở điều khiển |
 | `worlds/`, `maps/room_demo.*` | Môi trường và map **mô phỏng**, phục vụ đối chiếu trong báo cáo |
 | `tests/` | Kiểm tra hồi quy; `hardware/` chứa bài thử motor riêng |
-| `docs/` | Hai tài liệu ở trên |
+| `docs/` | Tài liệu hệ thống, sơ đồ PDF và lộ trình học xe thật |
 
 `dashboard/dist/` là sản phẩm sinh từ source và được bỏ qua bởi Git. Map thật nằm trên Pi trong `~/hiorobot_ws/maps/`; thao tác dọn dự án không sửa các map đó.
 

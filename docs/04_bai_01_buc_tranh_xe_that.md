@@ -153,4 +153,4 @@ Tự kiểm tra:
 
 Đối chiếu sau khi tự trả lời: Pi/controller đổi sang vận tốc bánh, Motion xuất PWM; encoder đo chuyển động quay; LiDAR đi USB riêng vào Pi.
 
-Bài tiếp theo là **02 — Node, topic, message, publisher và subscriber**. Khi đó chỉ mở một đường `/cmd_vel` để học cách ROS nối hai khối, chưa quay lại toàn bộ sơ đồ A–I.
+Bài tiếp theo là [**02 — Node, topic, message, publisher và subscriber**](05_bai_02_node_topic_message.md). Khi đó chỉ mở một đường `/cmd_vel` để học cách ROS nối hai khối, chưa quay lại toàn bộ sơ đồ A–I.
