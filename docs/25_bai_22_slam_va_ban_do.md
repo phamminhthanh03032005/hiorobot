@@ -1,6 +1,6 @@
 # Bài 22 — SLAM: vừa ước lượng vị trí, vừa dựng bản đồ
 
-[← Bài 21](24_bai_21_lidar_va_laserscan.md) · [Lộ trình](03_lo_trinh_hoc_xe_that.md)
+[← Bài 21](24_bai_21_lidar_va_laserscan.md) · [Lộ trình](03_lo_trinh_hoc_xe_that.md) · [Bài 23 →](26_bai_23_ban_do_va_pose_tren_giao_dien.md)
 
 **Câu hỏi:** Vì sao xe cần odometry mà vẫn cần LiDAR? Làm sao nhiều vòng tia quét trở thành tường trên bản đồ? Ai tạo quan hệ `map → odom`?
 
@@ -280,4 +280,4 @@ Khi báo cáo, có thể nối toàn tuyến: **“Encoder và gyro tạo ước
 
 </details>
 
-**Bài tiếp theo trong lộ trình: bài 23 — đưa bản đồ và pose từ Pi lên giao diện Windows.** Bài này thuộc đợt soạn kế tiếp, cùng các bài 24–28.
+[Tiếp bài 23 — Đưa bản đồ và pose từ Pi lên giao diện Windows](26_bai_23_ban_do_va_pose_tren_giao_dien.md).

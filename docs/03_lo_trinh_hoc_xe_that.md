@@ -1,6 +1,6 @@
 # Lộ trình học HIOROBOT theo luồng xe thật
 
-Lộ trình lập ngày **15/11/2026**; cập nhật ngày **17/11/2026**, hiện có nội dung bài **01–22**. Các bài đọc trực tiếp các nhánh chạy xe thật trong repository, dùng tài liệu ROS/thư viện để đối chiếu khái niệm. PDF 9 trang chỉ là sơ đồ tham khảo thêm, không quyết định toàn bộ nội dung hoặc thay thế source. Đây là lộ trình đọc hiểu, không phải kết quả kiểm thử xe hay xác nhận bản source đã được chép lên Pi/Motion.
+Lộ trình lập ngày **15/11/2026**; cập nhật ngày **18/11/2026**, đã có đủ nội dung **28/28 bài**. Các bài đọc trực tiếp các nhánh chạy xe thật trong repository, dùng tài liệu ROS/thư viện để đối chiếu khái niệm. PDF 9 trang chỉ là sơ đồ tham khảo thêm, không quyết định toàn bộ nội dung hoặc thay thế source. Đây là lộ trình đọc hiểu, không phải kết quả kiểm thử xe hay xác nhận bản source đã được chép lên Pi/Motion.
 
 Bắt đầu tại [Bài 01 — Bức tranh xe thật](04_bai_01_buc_tranh_xe_that.md). Mỗi lượt học tiếp một bài nhỏ trong lộ trình dưới đây.
 
@@ -29,11 +29,19 @@ Các bài đã có nội dung, đọc theo thứ tự:
 | [19 — Chiếu gyro và phương sai](22_bai_19_chieu_gyro_va_phuong_sai.md) | Dot product, `z`/`yaw_rate()`, variance, covariance, `/imu/ekf` | EKF dùng phép đo và độ bất định ra sao? |
 | [20 — Cấu hình và nguyên lý EKF](23_bai_20_cau_hinh_va_nguyen_ly_ekf.md) | 15 cờ, input vận tốc, predict/correct, P/Q/R, ví dụ số, TF | Quan sát môi trường tới từ đâu? |
 | [21 — LiDAR và LaserScan](24_bai_21_lidar_va_laserscan.md) | USB riêng, driver, góc/range, điểm quét, frame và thời gian | Ghép nhiều vòng quét thành map thế nào? |
-| [22 — SLAM và bản đồ](25_bai_22_slam_va_ban_do.md) | Phiên SLAM, scan matching, pose graph, khép vòng, lưới map, TF | Bài 23 sẽ đưa map và pose lên Windows |
+| [22 — SLAM và bản đồ](25_bai_22_slam_va_ban_do.md) | Phiên SLAM, scan matching, pose graph, khép vòng, lưới map, TF | Map và pose tới màn hình Windows thế nào? |
+| [23 — Bản đồ và pose trên giao diện](26_bai_23_ban_do_va_pose_tren_giao_dien.md) | TF → pose, WebSocket, quaternion/yaw, origin, lưới/pixel, zoom/pan | Bấm lưu sẽ ghi những dữ liệu nào? |
+| [24 — Lưu map và pose graph](27_bai_24_luu_ban_do_va_pose_graph.md) | Service hai tầng, prefix, serialize, PGM/YAML, bốn file và kết quả | Dùng graph đã lưu để định vị lại ra sao? |
+| [25 — Nạp map và định vị lại](28_bai_25_nap_map_va_dinh_vi_lai.md) | Pose gợi ý, localization, đổi tiến trình/parameter, generation, giữ base/EKF | Khi mất tín hiệu hoặc gặp lỗi thì tầng nào dừng? |
+| [26 — Các tầng dừng và timeout](29_bai_26_cac_tang_dung_va_timeout.md) | Thả nút, quyền/armed, lease, đồng hồ, lỗi mạng/USB/firmware, watchdog | Làm sao biết source nào thực sự đang chạy? |
+| [27 — Build, triển khai và phiên chạy](30_bai_27_build_trien_khai_va_phien_chay.md) | Source/build/install, plugin, interface, package/deploy, PID/log/SSH | Cần bằng chứng nào để đánh giá và báo cáo? |
+| [28 — Kiểm chứng và báo cáo](31_bai_28_kiem_chung_va_bao_cao.md) | Test giả/tích hợp/phần cứng, tham chiếu/sai số, toàn tuyến và đóng góp | Ôn theo tình huống và câu tự kiểm tra |
 
 Đợt bài 09–16 gồm hai chặng liên tục: đọc 09–12 để hiểu lệnh xuống motor và số đo encoder; đọc 13–16 để khép vòng điều khiển rồi theo số đo về odometry. Bài 13 và 16 có thể chia hai lượt theo các nhóm mục ngay đầu bài.
 
-Đợt bài **17–22** nối cảm biến với ước lượng và bản đồ: 17 đưa số đo vào ROS, 18–19 xử lý gyro, 20 kết hợp bánh/gyro bằng EKF, 21 đọc LiDAR, 22 nối tất cả vào SLAM. Mỗi bài có các khái niệm cơ bản, đoạn source quan trọng, ví dụ và câu tự kiểm tra; các bài dài chỉ rõ nhóm mục để chia lượt đọc. **Còn bài 23–28 sẽ được soạn trong đợt kế tiếp.** Bạn vẫn có thể đọc từ bài 03 theo tốc độ của mình, dùng các liên kết đầu/cuối bài để đi liên tục.
+Đợt bài **17–22** nối cảm biến với ước lượng và bản đồ: 17 đưa số đo vào ROS, 18–19 xử lý gyro, 20 kết hợp bánh/gyro bằng EKF, 21 đọc LiDAR, 22 nối tất cả vào SLAM. Mỗi bài có các khái niệm cơ bản, đoạn source quan trọng, ví dụ và câu tự kiểm tra; các bài dài chỉ rõ nhóm mục để chia lượt đọc.
+
+Đợt cuối **23–28** đã có đủ: hiển thị map/pose, lưu/nạp graph, định vị lại, các tầng dừng, build/triển khai/phiên chạy, rồi kiểm chứng và ôn báo cáo. Bài 28 có sơ đồ toàn dự án và câu hỏi theo tình huống. Bạn vẫn có thể đọc từ bài 03 theo tốc độ của mình, dùng liên kết đầu/cuối bài để đọc liên tục tới hết; không cần đợi soạn thêm bài.
 
 ## 1. Học theo câu chuyện của xe
 

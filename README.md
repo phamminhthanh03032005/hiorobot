@@ -29,6 +29,12 @@ Xe bốn bánh dùng Raspberry Pi 5, Motion 2350 Pro, RPLIDAR A1M8, encoder và 
 23. [Bài 20: EKF kết hợp vận tốc bánh và gyro](docs/23_bai_20_cau_hinh_va_nguyen_ly_ekf.md).
 24. [Bài 21: LiDAR, driver và message LaserScan](docs/24_bai_21_lidar_va_laserscan.md).
 25. [Bài 22: scan matching, SLAM, bản đồ và TF map–odom](docs/25_bai_22_slam_va_ban_do.md).
+26. [Bài 23: bản đồ và pose từ Pi lên giao diện Windows](docs/26_bai_23_ban_do_va_pose_tren_giao_dien.md).
+27. [Bài 24: lưu PGM/YAML và pose graph qua service](docs/27_bai_24_luu_ban_do_va_pose_graph.md).
+28. [Bài 25: nạp graph, pose gợi ý và định vị lại](docs/28_bai_25_nap_map_va_dinh_vi_lai.md).
+29. [Bài 26: các tầng dừng, lease, timeout và watchdog](docs/29_bai_26_cac_tang_dung_va_timeout.md).
+30. [Bài 27: source, build, triển khai và phiên chạy trên Pi](docs/30_bai_27_build_trien_khai_va_phien_chay.md).
+31. [Bài 28: kiểm chứng, đo sai số và ôn báo cáo toàn dự án](docs/31_bai_28_kiem_chung_va_bao_cao.md).
 
 ## Cấu trúc
 
