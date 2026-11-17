@@ -1,6 +1,6 @@
 # Lộ trình học HIOROBOT theo luồng xe thật
 
-Lộ trình lập ngày **15/11/2026**; cập nhật ngày **17/11/2026**, hiện có nội dung bài **01–16**. Các bài đọc trực tiếp các nhánh chạy xe thật trong repository, dùng tài liệu ROS/thư viện để đối chiếu khái niệm. PDF 9 trang chỉ là sơ đồ tham khảo thêm, không quyết định toàn bộ nội dung hoặc thay thế source. Đây là lộ trình đọc hiểu, không phải kết quả kiểm thử xe hay xác nhận bản source đã được chép lên Pi/Motion.
+Lộ trình lập ngày **15/11/2026**; cập nhật ngày **17/11/2026**, hiện có nội dung bài **01–22**. Các bài đọc trực tiếp các nhánh chạy xe thật trong repository, dùng tài liệu ROS/thư viện để đối chiếu khái niệm. PDF 9 trang chỉ là sơ đồ tham khảo thêm, không quyết định toàn bộ nội dung hoặc thay thế source. Đây là lộ trình đọc hiểu, không phải kết quả kiểm thử xe hay xác nhận bản source đã được chép lên Pi/Motion.
 
 Bắt đầu tại [Bài 01 — Bức tranh xe thật](04_bai_01_buc_tranh_xe_that.md). Mỗi lượt học tiếp một bài nhỏ trong lộ trình dưới đây.
 
@@ -24,8 +24,16 @@ Các bài đã có nội dung, đọc theo thứ tự:
 | [14 — JSON phản hồi vào ROS](17_bai_14_json_phan_hoi_vao_ros.md) | Writer, ghép/kiểm JSON, state bánh và nhánh cảm biến | Các mốc góc/vị trí khác nhau ở đâu? |
 | [15 — Hệ tọa độ và TF](18_bai_15_he_toa_do_va_tf.md) | Frame/pose/yaw, link/joint, mô hình và phép đổi tọa độ | Góc bánh tích lũy thành pose thân xe ra sao? |
 | [16 — Encoder thành odometry](19_bai_16_encoder_thanh_odometry.md) | Quãng đường hai bên, tích phân, `/odom`, TF và trôi | Chặng sau bổ sung gyro/cảm biến vào ước lượng |
+| [17 — Cảm biến vào ROS](20_bai_17_cam_bien_vao_ros.md) | MPU/siêu âm, byte, đổi đơn vị, cờ/tuổi/sequence, telemetry | Vì sao còn phải đứng yên lấy mốc IMU? |
+| [18 — Lấy mốc IMU](21_bai_18_lay_moc_imu.md) | Kiểm mẫu và bánh, vector, bias dư, phương thẳng đứng, ready | Chiếu gyro lên phương ấy như thế nào? |
+| [19 — Chiếu gyro và phương sai](22_bai_19_chieu_gyro_va_phuong_sai.md) | Dot product, `z`/`yaw_rate()`, variance, covariance, `/imu/ekf` | EKF dùng phép đo và độ bất định ra sao? |
+| [20 — Cấu hình và nguyên lý EKF](23_bai_20_cau_hinh_va_nguyen_ly_ekf.md) | 15 cờ, input vận tốc, predict/correct, P/Q/R, ví dụ số, TF | Quan sát môi trường tới từ đâu? |
+| [21 — LiDAR và LaserScan](24_bai_21_lidar_va_laserscan.md) | USB riêng, driver, góc/range, điểm quét, frame và thời gian | Ghép nhiều vòng quét thành map thế nào? |
+| [22 — SLAM và bản đồ](25_bai_22_slam_va_ban_do.md) | Phiên SLAM, scan matching, pose graph, khép vòng, lưới map, TF | Bài 23 sẽ đưa map và pose lên Windows |
 
 Đợt bài 09–16 gồm hai chặng liên tục: đọc 09–12 để hiểu lệnh xuống motor và số đo encoder; đọc 13–16 để khép vòng điều khiển rồi theo số đo về odometry. Bài 13 và 16 có thể chia hai lượt theo các nhóm mục ngay đầu bài.
+
+Đợt bài **17–22** nối cảm biến với ước lượng và bản đồ: 17 đưa số đo vào ROS, 18–19 xử lý gyro, 20 kết hợp bánh/gyro bằng EKF, 21 đọc LiDAR, 22 nối tất cả vào SLAM. Mỗi bài có các khái niệm cơ bản, đoạn source quan trọng, ví dụ và câu tự kiểm tra; các bài dài chỉ rõ nhóm mục để chia lượt đọc. **Còn bài 23–28 sẽ được soạn trong đợt kế tiếp.** Bạn vẫn có thể đọc từ bài 03 theo tốc độ của mình, dùng các liên kết đầu/cuối bài để đi liên tục.
 
 ## 1. Học theo câu chuyện của xe
 

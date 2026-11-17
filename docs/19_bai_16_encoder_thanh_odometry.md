@@ -1,6 +1,6 @@
 # Bài 16 — Từ góc bốn bánh đến x, y, yaw và odometry
 
-[← Bài 15](18_bai_15_he_toa_do_va_tf.md) · [Lộ trình](03_lo_trinh_hoc_xe_that.md)
+[← Bài 15](18_bai_15_he_toa_do_va_tf.md) · [Lộ trình](03_lo_trinh_hoc_xe_that.md) · [Bài 17 →](20_bai_17_cam_bien_vao_ros.md)
 
 **Câu hỏi:** Motion chỉ gửi góc/vận tốc bánh; làm sao ROS suy ra thân xe đã tiến hoặc quay bao nhiêu? Tại sao odometry vẫn có thể lệch dù encoder hoạt động?
 
@@ -234,4 +234,4 @@ Sau bài này, bạn đã đi từ một thao tác lái đến motor, rồi theo
 
 </details>
 
-Bài kế tiếp trong lộ trình là **17 — MPU6050 và HC-SR04 đi vào ROS thế nào?** Phần đó sẽ đọc tiếp nhánh cảm biến đã tách ra ở bài 14.
+[Tiếp bài 17 — MPU6050 và HC-SR04 đi vào ROS thế nào?](20_bai_17_cam_bien_vao_ros.md) Phần đó đọc tiếp nhánh cảm biến đã tách ra ở bài 14.

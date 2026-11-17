@@ -23,6 +23,12 @@ Xe bốn bánh dùng Raspberry Pi 5, Motion 2350 Pro, RPLIDAR A1M8, encoder và 
 17. [Bài 14: JSON phản hồi từ Motion vào ROS](docs/17_bai_14_json_phan_hoi_vao_ros.md).
 18. [Bài 15: hệ tọa độ, pose, mô hình và TF](docs/18_bai_15_he_toa_do_va_tf.md).
 19. [Bài 16: từ góc bánh đến odometry](docs/19_bai_16_encoder_thanh_odometry.md).
+20. [Bài 17: MPU6050 và HC-SR04 từ số đo đến topic ROS](docs/20_bai_17_cam_bien_vao_ros.md).
+21. [Bài 18: đứng yên lấy mốc IMU, bias và phương thẳng đứng](docs/21_bai_18_lay_moc_imu.md).
+22. [Bài 19: chiếu gyro thành yaw rate và tính phương sai](docs/22_bai_19_chieu_gyro_va_phuong_sai.md).
+23. [Bài 20: EKF kết hợp vận tốc bánh và gyro](docs/23_bai_20_cau_hinh_va_nguyen_ly_ekf.md).
+24. [Bài 21: LiDAR, driver và message LaserScan](docs/24_bai_21_lidar_va_laserscan.md).
+25. [Bài 22: scan matching, SLAM, bản đồ và TF map–odom](docs/25_bai_22_slam_va_ban_do.md).
 
 ## Cấu trúc
 
