@@ -284,4 +284,4 @@ Giữ W/A
 
 Giữ ba ý: **lệnh thân xe được biến đổi bằng hình học thành lệnh bánh; command/state là hai chiều khác nhau; driver và firmware tiếp tục xử lý để thực hiện mục tiêu**.
 
-Bài kế tiếp trong lộ trình là **09 — Driver, lifecycle và dòng CMD qua USB**. Có thể quay lại bài 05 rồi lần theo cùng một ví dụ qua sáu bài mới mà chưa cần đọc thêm thuật toán.
+Bài kế tiếp là [**09 — Driver, lifecycle và dòng CMD qua USB**](12_bai_09_driver_va_usb.md). Có thể quay lại bài 05 rồi lần theo cùng một ví dụ đến đây trước khi đọc tiếp tuyến phần cứng.

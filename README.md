@@ -15,6 +15,14 @@ Xe bốn bánh dùng Raspberry Pi 5, Motion 2350 Pro, RPLIDAR A1M8, encoder và 
 9. [Bài 06: WebSocket và rosbridge nối Windows với Pi](docs/09_bai_06_websocket_rosbridge.md).
 10. [Bài 07: quyền điều khiển, lease và timeout](docs/10_bai_07_quyen_dieu_khien_lease.md).
 11. [Bài 08: từ vận tốc thân xe đến vận tốc bốn bánh](docs/11_bai_08_van_toc_than_xe_va_banh.md).
+12. [Bài 09: driver, lifecycle và dòng CMD qua USB](docs/12_bai_09_driver_va_usb.md).
+13. [Bài 10: MotorGuard ghép, kiểm tra và khóa lệnh](docs/13_bai_10_motor_guard.md).
+14. [Bài 11: PWM, duty và chiều motor](docs/14_bai_11_pwm_va_chieu_motor.md).
+15. [Bài 12: encoder đổi count thành góc và vận tốc](docs/15_bai_12_encoder_goc_va_van_toc.md).
+16. [Bài 13: PI có bù trước và chống bão hòa tích phân](docs/16_bai_13_pi_va_bu_truoc.md).
+17. [Bài 14: JSON phản hồi từ Motion vào ROS](docs/17_bai_14_json_phan_hoi_vao_ros.md).
+18. [Bài 15: hệ tọa độ, pose, mô hình và TF](docs/18_bai_15_he_toa_do_va_tf.md).
+19. [Bài 16: từ góc bánh đến odometry](docs/19_bai_16_encoder_thanh_odometry.md).
 
 ## Cấu trúc
 

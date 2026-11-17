@@ -1,6 +1,6 @@
 # Lộ trình học HIOROBOT theo luồng xe thật
 
-Lộ trình lập ngày **15/11/2026**; bổ sung bài 03–08 ngày **17/11/2026**. Các bài đọc trực tiếp các nhánh chạy xe thật trong repository, dùng tài liệu ROS/thư viện để đối chiếu khái niệm. PDF 9 trang chỉ là sơ đồ tham khảo thêm, không quyết định toàn bộ nội dung hoặc thay thế source. Đây là lộ trình đọc hiểu, không phải kết quả kiểm thử xe hay xác nhận bản source đã được chép lên Pi/Motion.
+Lộ trình lập ngày **15/11/2026**; cập nhật ngày **17/11/2026**, hiện có nội dung bài **01–16**. Các bài đọc trực tiếp các nhánh chạy xe thật trong repository, dùng tài liệu ROS/thư viện để đối chiếu khái niệm. PDF 9 trang chỉ là sơ đồ tham khảo thêm, không quyết định toàn bộ nội dung hoặc thay thế source. Đây là lộ trình đọc hiểu, không phải kết quả kiểm thử xe hay xác nhận bản source đã được chép lên Pi/Motion.
 
 Bắt đầu tại [Bài 01 — Bức tranh xe thật](04_bai_01_buc_tranh_xe_that.md). Mỗi lượt học tiếp một bài nhỏ trong lộ trình dưới đây.
 
@@ -16,6 +16,16 @@ Các bài đã có nội dung, đọc theo thứ tự:
 | [06 — WebSocket và rosbridge](09_bai_06_websocket_rosbridge.md) | JSON hai lớp, gửi/nhận socket, callback gateway | Nhận được lệnh có đồng nghĩa chấp nhận chạy không? |
 | [07 — Quyền điều khiển và lease](10_bai_07_quyen_dieu_khien_lease.md) | Điều kiện khỏe, `drive_enable`, zero/held, owner, timeout | Mục tiêu hợp lệ được đổi thành lệnh bánh thế nào? |
 | [08 — Vận tốc thân xe và bánh](11_bai_08_van_toc_than_xe_va_banh.md) | Controller, joint/interface, hình học vi sai, trần bánh | Driver gửi bốn số đó xuống USB ra sao? |
+| [09 — Driver và USB](12_bai_09_driver_va_usb.md) | Định dạng CMD, serial, plugin, lifecycle và mốc đầu phiên | Motion ghép và kiểm dòng lệnh thế nào? |
+| [10 — MotorGuard](13_bai_10_motor_guard.md) | Chunk/byte/dòng, kiểm bốn số, armed, zero, timeout | Mức tác động được xuất ra chân motor thế nào? |
+| [11 — PWM và chiều motor](14_bai_11_pwm_va_chieu_motor.md) | Duty/tần số, A/B, giới hạn, vùng chết và dấu | Đo bánh đã thực hiện được bao nhiêu bằng gì? |
+| [12 — Encoder, góc và vận tốc](15_bai_12_encoder_goc_va_van_toc.md) | Count, chuẩn hóa dấu, delta count, dt, rad/RPM/rad/s | Có số đo rồi thì sửa tốc độ bằng cách nào? |
+| [13 — PI có bù trước](16_bai_13_pi_va_bu_truoc.md) | Sai lệch, P/I, mức nền, anti-windup, dừng | Số đo quay lại ROS theo đường nào? |
+| [14 — JSON phản hồi vào ROS](17_bai_14_json_phan_hoi_vao_ros.md) | Writer, ghép/kiểm JSON, state bánh và nhánh cảm biến | Các mốc góc/vị trí khác nhau ở đâu? |
+| [15 — Hệ tọa độ và TF](18_bai_15_he_toa_do_va_tf.md) | Frame/pose/yaw, link/joint, mô hình và phép đổi tọa độ | Góc bánh tích lũy thành pose thân xe ra sao? |
+| [16 — Encoder thành odometry](19_bai_16_encoder_thanh_odometry.md) | Quãng đường hai bên, tích phân, `/odom`, TF và trôi | Chặng sau bổ sung gyro/cảm biến vào ước lượng |
+
+Đợt bài 09–16 gồm hai chặng liên tục: đọc 09–12 để hiểu lệnh xuống motor và số đo encoder; đọc 13–16 để khép vòng điều khiển rồi theo số đo về odometry. Bài 13 và 16 có thể chia hai lượt theo các nhóm mục ngay đầu bài.
 
 ## 1. Học theo câu chuyện của xe
 
@@ -238,5 +248,7 @@ Các bài 26–28 hệ thống hóa xử lý lỗi, vận hành và đánh giá 
 ## 14. Lưu ý khi đối chiếu source hiện tại
 
 Trong lần đọc ngày 15/11/2026, kiểm tra cú pháp bằng `ast.parse` phát hiện `firmware/motion2350/motor_guard.py` có lỗi thụt dòng trong `MotorGuard.receive()`, báo tại dòng 45: `unindent does not match any outer indentation level`. Nhánh gặp byte xuống dòng cũng đang khác đoạn có `if self.line` trong phiên bản đã giải thích trước đó. Vì thế chưa được coi bản firmware trong workspace này là bản chạy được. Cần xử lý riêng trước lần triển khai firmware tiếp theo; ghi chú này không khẳng định bản đang nằm trên Motion cũng có cùng lỗi.
+
+Khi soạn bài 09–16 ngày 17/11/2026, lỗi đó vẫn còn trong workspace. Bài 10 chỉ rõ bản `receive()` tham chiếu từ commit `92cd609` trên Git; các ví dụ kiểm thuật toán guard/writer của đợt này dùng bản đã commit đó và dữ liệu giả trong bộ nhớ. Không ngầm sửa file firmware đang học hoặc xem ví dụ giả là kiểm chứng phần cứng.
 
 Không thay nội dung các file chương trình trong tác vụ lập lộ trình này. Các giải thích sẽ đối chiếu cấu trúc, thân hàm và hợp đồng dữ liệu; ghi chú người học trong mã cần được kiểm tra lại nếu khác với hành vi thực tế.
