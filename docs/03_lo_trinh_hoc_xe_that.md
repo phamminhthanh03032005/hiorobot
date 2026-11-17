@@ -1,13 +1,21 @@
 # Lộ trình học HIOROBOT theo luồng xe thật
 
-Ngày đối chiếu: **15/11/2026**. Đọc sơ PDF 9 trang, đối chiếu các nhánh chạy xe thật trong repository và hai tài liệu hiện có. Đây là lộ trình đọc hiểu, không phải kết quả kiểm thử xe hay xác nhận bản source đã được chép lên Pi/Motion.
+Lộ trình lập ngày **15/11/2026**; bổ sung bài 03–08 ngày **17/11/2026**. Các bài đọc trực tiếp các nhánh chạy xe thật trong repository, dùng tài liệu ROS/thư viện để đối chiếu khái niệm. PDF 9 trang chỉ là sơ đồ tham khảo thêm, không quyết định toàn bộ nội dung hoặc thay thế source. Đây là lộ trình đọc hiểu, không phải kết quả kiểm thử xe hay xác nhận bản source đã được chép lên Pi/Motion.
 
 Bắt đầu tại [Bài 01 — Bức tranh xe thật](04_bai_01_buc_tranh_xe_that.md). Mỗi lượt học tiếp một bài nhỏ trong lộ trình dưới đây.
 
-Các bài đã có nội dung:
+Các bài đã có nội dung, đọc theo thứ tự:
 
-- [Bài 01 — Ba máy cùng làm việc trên xe thật](04_bai_01_buc_tranh_xe_that.md).
-- [Bài 02 — Node, topic, message, publisher và subscriber](05_bai_02_node_topic_message.md).
+| Bài | Nội dung | Nối sang bước tiếp theo |
+| --- | --- | --- |
+| [01 — Bức tranh xe thật](04_bai_01_buc_tranh_xe_that.md) | Windows/Pi/Motion và hai chiều lệnh–phản hồi | Phần mềm bên Pi trao đổi thế nào? |
+| [02 — Node, topic và message](05_bai_02_node_topic_message.md) | Publisher, subscription, callback, `/cmd_vel` | Thao tác cần kết quả phản hồi thì dùng gì? |
+| [03 — Service, parameter, JSON và YAML](06_bai_03_service_parameter_json_yaml.md) | Hợp đồng `.srv`, gọi/nhận kết quả, đọc cấu hình | Ai khởi động các chương trình với cấu hình đó? |
+| [04 — Khởi động hệ thống](07_bai_04_khoi_dong_he_thong.md) | Session, shell, launch, mô hình, manager, spawner | Khi hệ thống đã chạy, UI tạo lệnh từ phím ra sao? |
+| [05 — Từ phím đến vận tốc](08_bai_05_tu_phim_den_van_toc.md) | Handler WPF, tập phím, `Direction()`, timer, thả/dừng | Hai số vận tốc đi qua mạng thế nào? |
+| [06 — WebSocket và rosbridge](09_bai_06_websocket_rosbridge.md) | JSON hai lớp, gửi/nhận socket, callback gateway | Nhận được lệnh có đồng nghĩa chấp nhận chạy không? |
+| [07 — Quyền điều khiển và lease](10_bai_07_quyen_dieu_khien_lease.md) | Điều kiện khỏe, `drive_enable`, zero/held, owner, timeout | Mục tiêu hợp lệ được đổi thành lệnh bánh thế nào? |
+| [08 — Vận tốc thân xe và bánh](11_bai_08_van_toc_than_xe_va_banh.md) | Controller, joint/interface, hình học vi sai, trần bánh | Driver gửi bốn số đó xuống USB ra sao? |
 
 ## 1. Học theo câu chuyện của xe
 
@@ -37,7 +45,7 @@ Mỗi bài được giải thích theo cùng trình tự:
 6. **Theo dấu một ví dụ:** đi qua đoạn mã bằng số cụ thể, phân biệt giá trị yêu cầu với số đo thực.
 7. **Chốt và tự kể lại:** sơ đồ ngắn, ba ý cần nhớ, hai hoặc ba câu tự kiểm tra.
 
-Mỗi lượt chỉ học một bài. Nếu bài vẫn lớn, tách thành phần a/b. Các bài có toán như PI, phép chiếu gyro và EKF cần tách thêm khi người học còn vướng. Không cần giảng trọn một file chỉ vì đã mở file đó.
+Tài liệu có thể được soạn nhiều bài mỗi đợt để đọc liên tục mà không phải nhắn xin từng bài. Khi học, tập trung một bài hoặc một phần a/b tại một thời điểm. Các bài có toán như PI, phép chiếu gyro và EKF cần tách thêm khi người học còn vướng. Không cần giảng trọn một file chỉ vì đã mở file đó.
 
 Các khái niệm được giới thiệu tại nơi cần dùng. Khi xuất hiện lại, nhắc một câu kèm bài đã học. Ví dụ “publisher là đầu phát dữ liệu của node, đã gặp ở bài 02”.
 

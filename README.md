@@ -9,6 +9,12 @@ Xe bốn bánh dùng Raspberry Pi 5, Motion 2350 Pro, RPLIDAR A1M8, encoder và 
 3. [Lộ trình học xe thật: 28 bài nhỏ theo luồng xử lý, đối chiếu PDF](docs/03_lo_trinh_hoc_xe_that.md).
 4. [Bắt đầu bài 01: ba máy cùng làm việc trên xe thật](docs/04_bai_01_buc_tranh_xe_that.md).
 5. [Bài 02: node, topic, message, publisher và subscriber](docs/05_bai_02_node_topic_message.md).
+6. [Bài 03: service, parameter, JSON và YAML](docs/06_bai_03_service_parameter_json_yaml.md).
+7. [Bài 04: một lần start mở những chương trình nào?](docs/07_bai_04_khoi_dong_he_thong.md).
+8. [Bài 05: từ bàn phím đến vận tốc thân xe](docs/08_bai_05_tu_phim_den_van_toc.md).
+9. [Bài 06: WebSocket và rosbridge nối Windows với Pi](docs/09_bai_06_websocket_rosbridge.md).
+10. [Bài 07: quyền điều khiển, lease và timeout](docs/10_bai_07_quyen_dieu_khien_lease.md).
+11. [Bài 08: từ vận tốc thân xe đến vận tốc bốn bánh](docs/11_bai_08_van_toc_than_xe_va_banh.md).
 
 ## Cấu trúc
 

@@ -2,7 +2,7 @@
 
 [← Bài 01: Bức tranh xe thật](04_bai_01_buc_tranh_xe_that.md) · [Lộ trình 28 bài](03_lo_trinh_hoc_xe_that.md)
 
-Đối chiếu **trang 3, đoạn B → C** trong [PDF luồng xử lý](HIOROBOT_So_do_luong_xu_ly.pdf). Trong bài này chỉ theo đường lệnh ROS từ gateway đến controller trên Pi.
+Trong bài này đọc source theo đường lệnh ROS từ gateway đến controller trên Pi. Có thể nhìn thêm **trang 3, đoạn B → C** trong [PDF luồng xử lý](HIOROBOT_So_do_luong_xu_ly.pdf) để định hướng; PDF là phần tóm tắt tham khảo.
 
 **Câu hỏi của bài:** Pi có nhiều thành phần phần mềm. Làm sao phần phát lệnh vận tốc chuyển dữ liệu đến phần điều khiển xe?
 
@@ -253,6 +253,6 @@ Tự trả lời trước khi mở đáp án:
 
 </details>
 
-Bài tiếp theo: **03 — Service và parameter: bấm lưu map khác gửi vận tốc thế nào?** Ta sẽ dùng những khái niệm node/message vừa học và giải thích thêm kiểu yêu cầu–phản hồi, không chuyển ngay sang thuật toán SLAM.
+Bài tiếp theo: [**03 — Service, parameter, JSON và YAML**](06_bai_03_service_parameter_json_yaml.md). Ta sẽ dùng những khái niệm node/message vừa học và giải thích thêm kiểu yêu cầu–phản hồi, không chuyển ngay sang thuật toán SLAM.
 
 Tham khảo cách tạo publisher, timer và subscription: [hướng dẫn Python pub/sub của ROS 2 Jazzy](https://github.com/ros2/ros2_documentation/blob/jazzy/source/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Publisher-And-Subscriber.rst). Các đoạn code trong bài được trích từ source HIOROBOT; không cần sao chép chương trình ví dụ ngoài để học đường dữ liệu này.
