@@ -1,0 +1,89 @@
+HIOROBOT | Hồ sơ dự án để viết Chương 3–5
+
+Hồ sơ này có thể đọc độc lập khi AI không truy cập được repo riêng. Các đường dẫn bắt đầu từ thư mục hiorobot/. Nội dung được đối chiếu với cây mã trên máy ngày 28/11/2026. Những lượt thử trước đây lấy từ mục 4 của docs/01_so_sanh_ma_nguon.md, bản ghi cập nhật ngày 12/11/2026. Ngày cập nhật tài liệu và ngày chạy một thí nghiệm là hai thông tin riêng.
+
+1. Bài toán và phần việc của nhóm
+
+Người vận hành lái một xe bốn bánh thông thường trong nhà. Xe thu các lát quét LiDAR nằm ngang và ước lượng chuyển động để lập bản đồ. Phần mềm trên Pi còn có đường lưu bản đồ, nạp lại đồ thị và định vị với một vị trí đầu do người vận hành gợi ý. Giao diện Windows hiển thị bản đồ và tư thế xe. Việc tìm đường đến đích bằng Nav2 và tránh vật cản tự động nằm ngoài chức năng hiện hành. HC-SR04 đo khoảng cách phía trước để hiển thị.
+
+Sườn Word đề xuất lập bản đồ trong mô phỏng làm đầu ra của Đồ án 2, tích hợp trên xe tùy tiến độ. README và ghi nhận của nhóm mô tả cả thử nghiệm cơ bản trên xe thật. Dùng Chương 1 của nhóm để xác định mục tiêu chính thức, rồi ghi môi trường và minh chứng cho từng kết quả tại Chương 5.
+
+Nguồn gốc chương trình được giải thích ở docs/01_so_sanh_ma_nguon.md, mục 1–2. Firmware điều khiển motor/encoder, PI có bù trước và ý tưởng giao diện có phần kế thừa từ bạn cùng nhóm. Ánh xạ bánh/chân và dấu encoder được đối chiếu trên xe. Dự án hiệu chỉnh firmware, xây dựng lớp driver ROS, xử lý dữ liệu gyro, gateway và tích hợp giao diện. Bộ điều khiển vi sai, thuật toán EKF và SLAM sử dụng các gói có sẵn.
+
+2. Phần cứng, nguồn và các số dùng ở Chương 3
+
+• Laptop Windows chạy giao diện C# WPF. Laptop còn có môi trường WSL để build ROS và mô phỏng. Raspberry Pi 5 (8 GB) chạy ROS 2 Jazzy, driver, ước lượng chuyển động và SLAM. Tài liệu hệ thống ghi Ubuntu 24.04.5 ARM64 trên Pi và CircuitPython 10.3.1 trên Motion. Khi ghi phiên bản cho một lần thử cụ thể, ưu tiên thông tin của thiết bị lúc đó. Nguồn nội bộ: README.md và docs/02_giai_thich_he_thong.md, mục 4, 13–14.
+• Bo Cytron Motion 2350 Pro nhận lệnh qua USB CDC từ Pi. Các ngõ công suất trên bo điều khiển bốn motor DC JGB37-520. Tài liệu nhóm ghi nhãn 12 V, 176 RPM. Ảnh nhãn đúng motor sẽ giúp chốt thông số biến thể. RPLIDAR A1M8 dùng đường USB riêng đến Pi qua bộ chuyển CP2102, cấu hình serial 115200 baud. MPU6050 và HC-SR04 nối với Motion. Nguồn: docs/02_giai_thich_he_thong.md, mục 4.1, 4.4 và launch/launch_real.launch.py, hàm lidar_driver.
+• Ghi chép lắp ráp mô tả pin 3S cấp nhánh VIN motor và một nhánh qua bộ hạ áp (buck) cấp Pi. Tài liệu cũng ghi nhận đã có lần Pi tắt khi sụt nguồn. Khi vẽ sơ đồ hoàn công, cần ảnh đầu nối hoặc bản đấu thực tế để xác định cực nguồn, GND, đường cấp encoder, mức điện áp và linh kiện chuyển mức nếu có. Điện áp trên nhãn, giá trị đặt và điện áp đo tại tải cần ghi riêng. Nguồn: docs/02_giai_thich_he_thong.md, mục 4.4.
+• Mô hình hai sàn kích thước 300 × 200 mm, bánh đường kính 65 mm, khoảng cách tâm hai hàng bánh 243 mm, khoảng cách trục trước–sau 180 mm. Bán kính dùng trong điều khiển là 0,0325 m. Ghi chép nhóm cho biết xe đã được cân khoảng 2,35 kg. Tỉ lệ phân bổ khối lượng trong mô hình và độ cao mặt quét trên gá là giá trị xấp xỉ. Nguồn: description/robot_core.xacro, description/lidar.xacro, config/real_controllers.yaml và docs/02_giai_thich_he_thong.md, mục 4.1–4.3.
+
+Bảng chân theo firmware/motion2350/code.py, phần cấu hình chân, và docs/01_so_sanh_ma_nguon.md, mục 2.2. Đầu xe ở phía HC-SR04. Dấu nhân với số đếm giúp cả bốn bánh có cùng quy ước khi xe tiến.
+
+Kênh | Vị trí | GPIO điều khiển PWM A/B | GPIO đọc encoder A/B | Dấu encoder
+M1   | LF, trái trước | GP8/GP9   | GP2/GP3   | −1
+M2   | RF, phải trước | GP10/GP11 | GP4/GP5   | +1
+M3   | LB, trái sau   | GP12/GP13 | GP16/GP17 | −1
+M4   | RB, phải sau   | GP14/GP15 | GP18/GP19 | +1
+MPU6050 dùng SCL GP27, SDA GP26. HC-SR04 dùng TRIG GP0, ECHO GP1. Các tên GP ở cột PWM chỉ tín hiệu logic điều khiển tầng công suất trên bo.
+
+3. Đi theo một lệnh và một lần cập nhật bản đồ trên xe thật
+
+Windows gửi yêu cầu lái → WebSocket/rosbridge → /dashboard/drive → gateway trên Pi kiểm tra quyền, độ mới của lệnh và tình trạng xe → /cmd_vel (TwistStamped) → diff_cont (diff_drive_controller) → lệnh vận tốc các joint → Motion2350System → dòng USB “CMD,LF,RF,LB,RB” (mỗi giá trị tính bằng rad/s) → MotorGuard → vòng PI có bù trước → PWM tới từng motor.
+
+Encoder → Motion đếm cạnh A/B, đổi thành góc p (rad) và vận tốc v (rad/s) mỗi bánh → gói JSON qua USB → Motion2350System cập nhật trạng thái joint → diff_cont lấy phản hồi vị trí bánh để tính /odom. Mô hình vi sai gom hai bánh trái và hai bánh phải thành hai bên. Xe có thể trượt khi quay tại chỗ.
+
+MPU6050 → cùng gói JSON → MotionTelemetry trên Pi phát /imu/data_raw → imu_yaw_input lấy mốc khi xe đứng yên và chiếu vận tốc góc lên hướng thẳng đứng → /imu/ekf. Bộ lọc EKF của robot_localization lấy vx, vy và vận tốc quay quanh trục đứng từ /odom, cùng vận tốc quay quanh trục đứng từ /imu/ekf. Đầu ra là /odometry/filtered và TF odom → base_link. Bản tin /imu/data còn tồn tại cho đường xử lý cũ. Dữ liệu khoảng cách siêu âm đi tới /ultrasonic/range.
+
+RPLIDAR A1M8 → sllidar_ros2 trên Pi → /scan (LaserScan, frame laser_frame). SLAM Toolbox dùng scan và TF theo thời điểm quét để đặt từng lát quét vào bản đồ. SLAM phát /map (OccupancyGrid) và TF map → odom. Khi bật EKF trên xe, launch giao odom → base_link cho EKF. robot_state_publisher phát các biến đổi cố định từ mô hình. Chuỗi đến LiDAR là base_link → chassis → upper_chassis → lidar_link → laser_frame. Gateway tra TF map → base_link để phát /dashboard/pose. C# nhận pose cùng /map rồi vẽ lên màn hình.
+
+File nên đối chiếu cho 4.2–4.4: dashboard/HiorobotDashboard/MainWindow.xaml.cs (SendVelocity), scripts/dashboard_server.py, src/motion2350_system.cpp (read, write, send), src/motion_telemetry.cpp, src/imu_yaw_input.cpp, include/hiorobot/yaw_projection.hpp, config/ekf.yaml, launch/launch_robot.launch.py và launch/launch_real.launch.py. Tập lệnh dùng trên Pi là scripts/run_robot.sh, mặc định gọi launch_real với dashboard bật và foxglove tắt. Có thể dùng RViz hoặc bật foxglove_bridge ở phiên có nhu cầu.
+
+4. Ba chi tiết code có thể diễn giải trong Chương 4
+
+4a. Từ encoder ra vận tốc. Các dòng dưới trích từ vòng lặp trong firmware/motion2350/code.py, lược chú thích. curr_count đã nhân dấu bánh, delta_count là chênh lệch với lần đọc trước, dt là số giây thực sự trôi qua.
+
+    pos_rad[i]  = curr_count * RAD_PER_COUNT
+    rpm_actual  = (delta_count / COUNTS_PER_REV) * (60.0 / dt)
+    vel_rads[i] = rpm_actual * (2.0 * math.pi) / 60.0
+
+Mỗi vòng bánh ứng với 2π rad. COUNTS_PER_REV = 2482.47 là hệ số kế thừa nhóm dùng với rotaryio.IncrementalEncoder(divisor=1). Một phép xác nhận độc lập có thể đánh dấu bánh, quay đủ số vòng và ghi chênh lệch count. Vòng điều khiển so tốc độ đặt và tốc độ phản hồi theo RPM, cộng bù trước, tỉ lệ và tích phân, sau đó gọi set_motor_pwm. Cấu hình gồm chu kỳ mục tiêu 0,033 s, PWM 1.000 Hz và duty tối đa 80 %.
+
+4b. Ai cấp phản hồi cho odometry. Cả config/my_controllers.yaml (mô phỏng) và config/real_controllers.yaml (xe thật) đều đặt các giá trị sau.
+
+    wheel_separation: 0.243
+    wheel_radius: 0.0325
+    open_loop: false
+    position_feedback: true
+
+Nhờ vậy controller tính odometry từ góc bánh được phản hồi. Ở Gazebo, plugin gz_ros2_control/GazeboSimSystem cung cấp trạng thái khớp mô phỏng. Trên xe, hiorobot/Motion2350System nhận dữ liệu encoder qua USB. Khi bật EKF, launch ghi đè enable_odom_tf của diff_cont thành false và controller vẫn phát bản tin /odom.
+
+4c. Từ lưới trên màn hình đến các file lưu. Ở scripts/dashboard_server.py, nhánh save của request gọi dịch vụ /slam_toolbox/serialize_map để lưu .posegraph và .data, rồi dùng write_grid để xuất /map thành .pgm và .yaml. PGM chứa ảnh. YAML chứa độ phân giải, gốc bản đồ và ngưỡng. Khi chuyển sang định vị, gateway nạp tiền tố của cặp graph/data và tư thế đầu [x, y, yaw] theo hệ map. Ghi rõ quy trình này thuộc giao diện trên xe nếu mô tả trong 4.7.
+
+Phiên bản cần đối chiếu khi trình bày 4.4 hoặc 5.2: code.py cấu hình MotorGuard với timeout lệnh 0,35 s và giới hạn 12 rad/s. Thiết kế yêu cầu gói zero hợp lệ sau khởi động hoặc sau lỗi và đặt mục tiêu về zero khi quá hạn. Khi đọc mã để lập hồ sơ ngày 28/11/2026, bản làm việc trên laptop có lỗi thụt dòng tại firmware/motion2350/motor_guard.py, dòng 45 (hàm receive). Tình trạng firmware đang nạp trên bo cần xác nhận theo phiên thực nghiệm. Các ngưỡng timeout là thông số thiết kế. Thời gian từ khi mất lệnh đến khi bánh ngừng quay cần phép đo riêng.
+
+5. Môi trường mô phỏng và hình bản đồ đã có
+
+• description/robot.urdf.xacro ghép thân và LiDAR rồi chọn plugin theo sim_mode. launch/launch_sim.launch.py khởi động Gazebo, sinh robot, nạp controller và bridge. Nếu gọi riêng, world mặc định là worlds/empty.sdf. launch/launch_slam.launch.py chọn worlds/mapping_room.sdf cho bài lập bản đồ, bật use_sim_time và ghép SLAM với RViz. World này có bốn tường và ba khối hộp làm vật cản. Đối chiếu kích thước vật cản từ đúng phiên bản SDF nếu dùng làm tham chiếu.
+• config/gz_bridge.yaml đưa /clock và /scan từ Gazebo sang ROS. /cmd_vel, /joint_states và /odom do các thành phần ROS điều khiển xử lý. Ở nhánh mô phỏng mặc định, diff_cont phát TF odom → base_link. Trên xe thật, launch_real mặc định bật EKF và use_sim_time=false. Cả hai nhánh mapping dùng SLAM Toolbox để phát map → odom.
+• Ví dụ tham số đặt: controller_manager mô phỏng 100 Hz, công bố odometry 50 Hz. Xe thật cấu hình tương ứng 30 Hz và 30 Hz. LiDAR mô phỏng đặt 5,5 Hz với 360 mẫu/quét trong description/lidar.xacro. Cấu hình mapping trong config/mapper_params_online_async.yaml đặt resolution = 0.025 m/ô và map_update_interval = 1.0 s. Các số này mô tả cấu hình.
+• Sản phẩm có sẵn: maps/room_demo.pgm, maps/room_demo.yaml, maps/room_demo.posegraph và maps/room_demo.data. README và docs/02_giai_thich_he_thong.md, mục 9.4, xác định đây là map mô phỏng. 03_ban_do_mo_phong_room_demo.png được đổi định dạng trực tiếp từ PGM. Ảnh có 281 × 237 ô, YAML ghi 0,025 m/ô. Kích thước toàn ảnh gồm cả vùng chưa quan sát. Đo chiều dài tường cần chọn hai đầu của chính đoạn tường rồi so với cùng đoạn trong world.
+• Chú thích dùng được: “Hình 5.x. Bản đồ lưới chiếm chỗ room_demo thu trong mô phỏng Gazebo, độ phân giải 0,025 m/ô. Nguồn: nhóm thực hiện, maps/room_demo.pgm và maps/room_demo.yaml.” Nếu trích ảnh xe thật, dùng tên file map, ảnh và mốc thời gian của phiên trên Pi. Thư mục map thật mặc định theo scripts/dashboard_server.py là ~/hiorobot_ws/maps/ trên Pi.
+
+6. Các quan sát cũ và cách đưa vào Chương 5
+
+Các dòng sau diễn giải lại ghi nhận nội bộ tại docs/01_so_sanh_ma_nguon.md, mục 4. Hồ sơ này không kèm log gốc của các lượt đó. Có thể dẫn “theo ghi nhận thử nghiệm ban đầu của nhóm” và nêu điều kiện còn thiếu.
+
+• Bốn motor. Thử từng kênh với lệnh 2 rad/s trong 3 s. Trung bình ở nửa sau lượt thử theo thứ tự M1, M2, M3, M4 lần lượt khoảng 1,978 / 1,951 / 1,956 / 1,952 rad/s. Đủ để lập bảng phản hồi theo từng bánh. Để đánh giá bám tốc khi chịu tải, cần ghi tải, tham chiếu độc lập và số lượt. Để vẽ đáp ứng theo thời gian, cần chuỗi mẫu.
+• Tịnh tiến trên xe thật. Nhóm ghi quãng đo thước khoảng 0,52 m. Hai tọa độ odom đầu và cuối là (0,842 m, −0,022 m) và (1,341 m, 0,089 m). Khoảng cách thẳng giữa hai tọa độ xấp xỉ 0,511 m theo căn bậc hai của Δx² + Δy². Đây là đối chiếu sơ bộ cho đoạn đi gần thẳng. Không dùng cặp số này cho bài Gazebo 5.3 hoặc suy rộng thành sai số trung bình của xe.
+• LiDAR trên Pi. Sau lần khởi động có scan, nhóm quan sát khoảng 7,25–7,3 Hz trên /scan. Từng có lần khởi động mà chưa nhận scan. Để so sánh qua các lần bật máy, cần log từng lần và thời gian chờ.
+• Bản đồ và định vị trên xe. Nhóm ghi đã tạo, lưu, nạp lại map và thấy vị trí xe thay đổi trên giao diện. Có ghi nhận nét tường chồng khi rẽ gần gờ. Dùng làm kết quả chức năng bước đầu, kèm ảnh/map thật khi có. Có thể đặt giả thuyết về trượt bánh hoặc nghiêng mặt quét. Để khẳng định nguyên nhân hoặc độ chính xác, cần tham chiếu cùng phiên.
+• Dừng. Có ghi nhận bánh dừng khi thả nút và khi đóng cưỡng bức C# lúc xe kê. Nếu cần kết luận về thời gian dừng, cần đồng bộ thời điểm mất lệnh với quan sát chuyển động. Ghi nhận khác gồm dây lỏng ở kênh M1 và hotspot từng gián đoạn. Dẫn đúng hiện tượng của lần thử liên quan.
+
+7. Minh chứng nên xin từ nhóm nếu có
+
+• Để nối Chương 1–2: bản bạn cùng nhóm đã viết hoặc riêng mục 1.3, 1.4, danh sách từ viết tắt và danh mục tài liệu đã trích.
+• Cho 3.3–3.6: ảnh xe nhìn từ trên hoặc bên hông có ký hiệu đầu xe, ảnh rõ nhãn motor và bộ hạ áp, ảnh sơ đồ dây thực tế, số đo nguồn kèm điểm đo. Có thể đặt ảnh chú thích cạnh hình vẽ để người đọc tìm được cùng một đầu nối trên xe.
+• Cho 4.3, 4.5, 4.6 và 5.3: ảnh RViz có tên frame/topic, ảnh Gazebo đúng world và log odometry cùng tham chiếu chuyển động ở bài đi thẳng hoặc bài quay. Một ảnh có thể dẫn lại ở mục sau thay vì chèn hai lần.
+• Cho 5.2 và 5.4: log phản hồi bánh/Pi, khoảng ghi /scan, map thật từ Pi, ảnh khu vực đã quét hoặc kích thước tường đo bằng thước. Ghi ngày hoặc tên phiên, nguồn, số lần thử, đơn vị và môi trường. Nếu chỉ bổ sung một bộ tài liệu, ưu tiên ảnh và log cùng lượt xe thật.
+
+Khi cần xem sâu hơn, ba tài liệu nội bộ gọn nhất là docs/02_giai_thich_he_thong.md (mục 4–9 và 14–15), docs/01_so_sanh_ma_nguon.md (mục 2, 4) và docs/31_bai_28_kiem_chung_va_bao_cao.md (phương pháp đánh giá). Các bài học có ví dụ số để giải thích cách tính. Khi chọn số đưa vào Chương 5, tra ngược tới lần đo hoặc sản phẩm thực sự được ghi nhận.
