@@ -1,0 +1,98 @@
+HIOROBOT — Hướng dẫn lấy ảnh thực tế cho Chương 4 và 5
+
+Chụp theo hai lượt. Lượt xe thật cho ảnh căn phòng, dữ liệu LiDAR, quá trình quét và nạp bản đồ. Lượt Gazebo cho ảnh mô hình, môi trường và chuyển động mô phỏng. Trong báo cáo, có thể ghép ảnh điện thoại và ảnh màn hình thành hai phần (a), (b) của cùng một hình nếu chúng ghi cùng một mốc.
+
+Mục báo cáo | Hình nên dùng | Nội dung cần nhìn thấy
+4.1 | Bảng các môi trường | Windows/C#, WSL/Gazebo, Pi/ROS và Motion/CircuitPython.
+4.2 | Sơ đồ node/topic và cây TF | Ai phát /cmd_vel, /odom, /scan, /map và TF. Có thể lấy cây thật bằng tf2_tools.
+4.3 | Foxglove đang nhận /scan của xe thật | Dãy điểm bám theo cạnh tường, tên /scan và laser_frame. Dẫn lại ảnh LiDAR trên xe ở Chương 3 nếu cần chỉ vị trí lắp.
+4.4 | Lưu đồ chương trình Motion | Nhận CMD, kiểm tra, đếm encoder, tính PI, xuất PWM, trả JSON. Có thể lấy mô tả trong prompt 04 để vẽ.
+4.5 | RobotModel trong RViz | Khung hai tầng, đủ bốn bánh, vị trí LiDAR và trục base_link hoặc laser_frame.
+4.6 | Cửa sổ Gazebo | Robot nằm trong phòng mapping_room.sdf, thấy bốn tường và ba hộp.
+4.7 | Dẫn ảnh thao tác lưu ở 5.4 | Nếu cần ảnh riêng, chụp terminal hiện bốn file cùng tiền tố hoặc dùng một bảng giải thích bốn định dạng.
+5.1 | Ảnh chụp phòng và xe tại mốc xuất phát | Vị trí, hướng đầu xe, một hoặc hai mốc cố định trong phòng.
+5.2 | Ảnh terminal hoặc phiếu đo | /scan có dữ liệu hoặc tần số quan sát, controller active, dữ liệu phản hồi bánh từ phép thử đã thực hiện.
+5.3 | Gazebo/RViz ở các mốc trước và sau một thao tác | Xe tiến hoặc quay, /odom đổi trong chính lượt đó.
+5.4 | Chuỗi ảnh C# và ảnh xe ở các mốc tương ứng | Bản đồ lúc bắt đầu, sau quét, sau nạp và vị trí ước lượng cập nhật khi xe di chuyển.
+5.5 | Dẫn lại các ảnh ở 5.2 và 5.4 | Dùng bằng chứng để đối chiếu các yêu cầu, bảng đánh giá có thể trỏ tới số hình.
+5.6 | Ảnh hoặc log của một lượt có lỗi nếu đã lưu | Ví dụ một đoạn tường chồng nét, ghi đúng phiên quét và vị trí xảy ra.
+
+I. Chụp xe thật và C# trong cùng một lượt
+
+1. Đặt xe tại mốc A trong phòng, gần một góc dễ nhận ra trên bản đồ. Chụp ngang bằng điện thoại để thấy cả đầu xe, mốc, hai mặt tường hoặc vật cản cố định. Đầu xe ở phía cảm biến siêu âm. Ghi tên phòng, ngày thử, mốc xuất phát và hướng xe.
+
+2. Trên SSH vào Pi, mở bản đã chạy của dự án và lấy địa chỉ IP. Giữ robot đứng yên lúc khởi động để IMU lấy mốc.
+
+    python3 ~/hiorobot_ws/src/hiorobot/scripts/robot_session.py start
+    hostname -I
+
+Trên Windows, mở HiorobotDashboard.exe, nhập ws://IP_CUA_PI:9090 rồi bấm Kết nối. Dùng đúng IP đang SSH. Đợi giao diện báo Base, IMU, LiDAR và SLAM có dữ liệu. Nếu cần mở một lượt quét mới, lưu bản đồ đang dùng nếu muốn giữ lại, rồi bấm Bản đồ mới → Quét lại.
+
+3. Chụp 01_xe_moc_A.jpg bằng điện thoại và 02_CSharp_bat_dau.png khi đã có những nét quét đầu tiên, xe vẫn ở A. Ảnh màn hình cần thấy dòng HIOROBOT · QUÉT MAP, khung bản đồ và các ô X, Y, Hướng xe. Chụp lúc vị trí đã có số và biểu tượng xe hiện trên lưới.
+
+4. Thả hết phím, bấm Cho phép điều khiển. Lái một lượt chậm để LiDAR nhìn thấy tường và vật cản từ vài phía. Dừng tại mốc B dễ nhận biết và đợi map cập nhật. Chụp 03_xe_moc_B.jpg tại vị trí dừng. Dùng Căn giữa map hoặc chỉnh zoom để nhìn đủ khu vực đã quét.
+
+5. Điền tên riêng cho lượt này, chẳng hạn bao_cao_phong_A01. Bấm Lưu map hiện tại. Sau khi giao diện báo lưu đủ bốn file, chụp 04_CSharp_quet_xong.png có bản đồ, vệt đường nếu có, biểu tượng xe, X/Y/hướng và thông báo lưu. Nếu cần minh chứng cho 4.7, chụp phần terminal từ Pi hiện đủ bốn file của đúng tên vừa lưu.
+
+    bao_cao_map="$HOME/hiorobot_ws/maps/bao_cao_phong_A01"
+    ls -lh "$bao_cao_map".{pgm,yaml,posegraph,data}
+
+6. Giữ xe nguyên vị trí và hướng B. Trên C# chọn đúng bản đồ vừa lưu. Bấm Danh sách ↻ nếu cần cập nhật danh sách. Bấm Lấy vị trí đang hiển thị làm gợi ý khi X/Y/Hướng xe có dữ liệu mới, rồi bấm Tải map → Chế độ định vị. Gợi ý dùng tọa độ của cùng bản đồ, X/Y tính bằng mét và hướng nhập bằng độ. Đợi thấy dòng HIOROBOT · ĐỊNH VỊ TRÊN MAP ĐÃ LƯU, bản đồ xuất hiện và X/Y/hướng có số. Đối chiếu biểu tượng xe với vùng B. Chụp 05_CSharp_nap_map_moc_B.png có cả tên map và dòng gợi ý.
+
+7. Có thể thêm một ảnh cho mục 5.4. Sau khi cho phép điều khiển trở lại, lái tới một mốc C dễ nhận ra, dừng rồi chụp 06_CSharp_dinh_vi_moc_C.png. Hai ảnh ở B và C cho thấy tư thế ước lượng cập nhật trong chế độ định vị. Nếu cần đánh giá sai số vị trí, ghi thêm tọa độ tham chiếu từ mốc đo độc lập.
+
+II. Chụp riêng lượt quét LiDAR thật cho mục 4.3
+
+Có thể làm ngay lúc xe đứng ở A. Giữ phiên robot đang chạy, mở một SSH khác để bật riêng Foxglove Bridge nếu cầu nối chưa chạy. Phiên mở bằng robot_session.py mặc định bật rosbridge cho C# và tắt Foxglove.
+
+    source /opt/ros/jazzy/setup.bash
+    if [ -f "$HOME/ros2_ws/install/local_setup.bash" ]; then
+      source "$HOME/ros2_ws/install/local_setup.bash"
+    fi
+    source "$HOME/hiorobot_ws/install/local_setup.bash"
+    ros2 launch foxglove_bridge foxglove_bridge_launch.xml
+
+Trên Foxglove Windows, chọn Open connection → Foxglove WebSocket, nhập ws://IP_CUA_PI:8765. Thêm hoặc mở panel 3D. Trong cài đặt panel, đặt Display frame là laser_frame, tắt 3D view để nhìn từ trên xuống, bật /scan trong Topics. Có thể đặt Fixed frame là laser_frame và ẩn /map cùng nhãn TF để các điểm quét dễ đọc. Chụp 07_Foxglove_scan_xe_that.png. Khi cần thêm hình scan chồng bản đồ, bật /map và /scan, đặt Fixed frame và Display frame thành map, giữ hiển thị base_link nếu cần chỉ vị trí xe. Góc nhìn từ trên xuống sẽ giúp so các dãy điểm với tường trên lưới.
+
+Để chụp kèm dấu hiệu nhận dữ liệu cho 5.2, ở SSH khác đã source cùng môi trường trên Pi, chạy các lệnh xem dữ liệu sau. Với nhịp /scan, chụp sau khi có vài dòng đo rồi Ctrl+C.
+
+    ros2 topic echo /scan --once --field header --qos-reliability best_effort
+    ros2 topic hz /scan
+    ros2 control list_controllers
+
+Muốn lấy cây TF từ phiên đang chạy cho 4.2, có thể dùng ros2 run tf2_tools view_frames trong thư mục lưu hình, nếu máy đã có tf2_tools và Graphviz. File PDF đầu ra thể hiện cây thu được trong lượt đó.
+
+Nếu Foxglove Bridge chưa cài hoặc Windows khó kết nối, dùng RViz khi máy chạy RViz đã nhận được các topic ROS của Pi. Mở config/lidar.rviz trong repo, cấu hình này có Fixed Frame = laser_frame và LaserScan = /scan với Best Effort. Tiêu chí cho Hình 4.3 là nhìn thấy dữ liệu quét thật. Ưu tiên dùng Foxglove nếu WSL khó thấy topic Pi qua hotspot. Khi đã lấy đủ ảnh, có thể Ctrl+C ở terminal chỉ chạy Foxglove Bridge rồi tiếp tục lái bằng C#.
+
+Nếu C# báo LiDAR đang chờ và /scan chưa có dữ liệu, xem tình trạng phiên bằng python3 ~/hiorobot_ws/src/hiorobot/scripts/robot_session.py logs --tail 60. Nếu cần thử lại như trong README, lưu map đang làm nếu có, dừng phiên robot, cắm lại cáp USB LiDAR rồi mở lại phiên robot.
+
+Tài liệu Foxglove về kết nối ROS 2 và cách bật lớp hiển thị.
+https://docs.foxglove.dev/docs/getting-started/frameworks/ros2?modality=live
+https://docs.foxglove.dev/docs/visualization/panels/3d
+
+III. Mở Gazebo và RViz để chụp mục 4.5, 4.6 và 5.3
+
+Trên WSL laptop, mở terminal. Chọn cùng ROS domain dành cho mô phỏng ở cả hai cửa sổ. Ví dụ dưới đây dùng domain 45, tách khỏi domain mặc định của Pi. Nếu đã build gói hiorobot, có thể chạy thẳng các lệnh này.
+
+    source /opt/ros/jazzy/setup.bash
+    source "$HOME/dev_ws/install/setup.bash"
+    export ROS_DOMAIN_ID=45
+    ros2 launch hiorobot launch_slam.launch.py
+
+• Hình 4.6. Chuyển sang Gazebo, xoay camera hơi nghiêng từ phía trên, lấy đủ phòng và ba hộp. Giữ xe nhìn thấy trong khung. Lưu 08_Gazebo_phong_quet.png.
+• Hình 4.5. Chuyển sang RViz. Đặt Global Options → Fixed Frame = base_link, trong Views chọn Orbit rồi zoom vào thân xe. Bật RobotModel và TF, tắt lớp Map và LaserScan nếu che mô hình. Trong TF có thể chỉ hiện trục/tên của base_link và laser_frame. Chụp góc xiên thấy bốn bánh và LiDAR trên tầng trên. Lưu 09_RViz_URDF.png. Chú thích “Mô hình Xacro/URDF của HIOROBOT hiển thị trong RViz”.
+• Hình 5.3. Chuyển RViz về Fixed Frame = map nếu đang xem SLAM, bật lại Map và LaserScan, dùng TopDownOrtho nếu muốn nhìn đường đi. Có thể thêm Odometry với topic /odom. Trong terminal WSL thứ hai, chạy lệnh teleop bên dưới để thực hiện một lượt tiến và một lượt quay. Dùng i để tiến, j/l để quay, k để dừng. Chụp sau khi dừng ở mỗi mốc và ghi lệnh thực sự dùng. Bảng số liệu cũ ở prompt 04 thuộc world obstacles.sdf và bán kính bánh 32 mm. Nếu chụp lại đúng world đó, truyền world:="$HOME/dev_ws/src/hiorobot/worlds/obstacles.sdf" khi launch. Các ảnh mới ghi cấu hình bán kính hiện tại 32,5 mm và điều kiện của lần chụp.
+
+    source /opt/ros/jazzy/setup.bash
+    source "$HOME/dev_ws/install/setup.bash"
+    export ROS_DOMAIN_ID=45
+    ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args \
+      -p stamped:=true -p use_sim_time:=true -p speed:=0.10 -p turn:=0.50
+
+IV. Chọn ảnh gửi để chèn vào Word
+
+Ảnh màn hình dùng Win+Shift+S, giữ đủ phần cần đọc rồi lưu PNG. Với chuỗi C#, giữ cùng kích thước cửa sổ để đối chiếu dễ hơn. Trên ảnh toàn xe, cố gắng thấy đầu xe, mốc sàn và vật cố định. Với map thật, gửi thêm .pgm và .yaml của đúng tên map nếu muốn có ảnh lưới riêng.
+
+Bộ cần nhất gồm ảnh xe ở A và B, ba ảnh C# (bắt đầu, quét xong, nạp lại), ảnh Foxglove /scan, ảnh RViz mô hình và ảnh Gazebo. Ảnh C# ở C và terminal ghi lưu bốn file giúp minh họa thêm. Có thể đặt ảnh vào docs/anh_bao_cao/ trên máy và ghi tên phòng/tên map một lần kèm bộ ảnh.
+
+Các ảnh giao diện trong bản sao lưu là ảnh xem thử. File 07_ban_do_xe_that_tu_Pi.png là lưới đã thu ở một lượt cũ, còn nhiều vùng chưa quan sát. Để minh họa trọn quá trình ở 5.4, chọn ảnh C# và ảnh xe ghi cùng lượt mới.
